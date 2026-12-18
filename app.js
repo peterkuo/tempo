@@ -12,13 +12,14 @@ for (const [code, text] of Object.entries(messages)) language.add(new Option(tex
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -35,11 +36,271 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+const taps = new TapTempo();
+const play = el('play');
+const sound = el('sound');
+const pulse = el('pulse');
+let saved;
+try { saved = JSON.parse(localStorage.getItem('webTempo.settings')); } catch {}
+let bpm = inRange(saved?.bpm, 20, 300, 120);
+let beats = inRange(saved?.beats, 1, 9, 4);
+let muted = saved?.muted === true;
+let t, context, clock, interval, frame, pending, message, timeout;
+let playing = false;
+let visualOnly = false;
+let litUntil = 0;
+let attempt = 0;
+let wakeLock;
+async function keepScreenOn() {
+  if (!navigator.wakeLock) return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!playing || (wakeLock && !wakeLock.released)) await lock.release();
+    else wakeLock = lock;
+  } catch { /* The device can decline a wake lock. */ }
+}
+
+function save() {
+  try { localStorage.setItem('webTempo.settings', JSON.stringify({ bpm, beats, muted })); } catch {}
+}
+
+function notify(key, duration = 0) {
+  clearTimeout(timeout);
+  message = key;
+  el('notice').textContent = t[key] || '';
+  if (duration) timeout = setTimeout(() => notify(), duration);
+}
+
+// Seven segments in a 54 × 94 cell. Unlit segments remain faintly visible.
+const segments = [
+  'M6 4 10 0H44L48 4 42 10H12Z',
+  'M50 6 54 10V40L49 45 44 40V12Z',
+  'M49 49 54 54V84L50 88 44 82V54Z',
+  'M6 90 12 84H42L48 90 44 94H10Z',
+  'M5 49 10 54V82L4 88 0 84V54Z',
+  'M4 6 10 12V40L5 45 0 40V10Z',
+  'M7 47 12 42H42L47 47 42 52H12Z'
+];
+const masks = [63,6,91,79,102,109,125,7,127,111];
+function digits(id, value, width) {
+  const node = el(id);
+  const text = String(value).padStart(width);
+  if (node.dataset.value === text) return;
+  node.dataset.value = text;
+  node.replaceChildren();
+  [...text].forEach((char, pos) => {
+    segments.forEach((d, index) => {
+      const path = document.createElementNS(node.namespaceURI, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('transform', 'translate(' + pos * 62 + ')');
+      if (!(masks[char] & (1 << index))) path.setAttribute('opacity', '.055');
+      node.append(path);
+    });
+  });
+}
+
+function displayBeat(index, flash) {
+  for (const [i, block] of [...pulse.children].entries()) {
+    block.classList.toggle('active', i === index);
+  }
+  pulse.classList.toggle('flash', flash);
+}
+
+function render() {
+  digits('digits', bpm, 3);
+  digits('beats', beats, 1);
+  const value = bpm + ' BPM · ' + t.beat + ' ' + beats;
+  if (el('value').textContent !== value) el('value').textContent = value;
+  if (beats !== pulse.childElementCount) {
+    pulse.replaceChildren(...Array.from({length:beats}, () => document.createElement('i')));
+    displayBeat(0, false);
+  }
+  el('beat').setAttribute('aria-label', t.beat + ' ' + beats);
+  el('down').setAttribute('aria-disabled', bpm === 20);
+  el('up').setAttribute('aria-disabled', bpm === 300);
+  play.classList.toggle('playing', playing);
+  play.querySelector('span').textContent = playing ? t.stop : t.start;
+  sound.classList.toggle('muted', muted || visualOnly);
+  sound.setAttribute('aria-label', muted || visualOnly ? t.unmute : t.mute);
+  el('notice').textContent = t[message] || '';
+}
+
+function now() { return visualOnly ? performance.now() / 1000 : context.currentTime; }
+
+function schedule() {
+  showDueBeat();
+  if (pending) return;
+  pending = clock.take(now());
+  if (pending && !muted && !visualOnly) pending.tone = clickSound(context, pending.time, pending.index === 0 && beats > 1);
+}
+
+function showDueBeat() {
+  const time = now();
+  if (pending && time >= pending.time) {
+    displayBeat(pending.index, true);
+    litUntil = pending.time + 0.115;
+    pending = null;
+  }
+  if (litUntil && time >= litUntil) {
+    pulse.classList.remove('flash');
+    litUntil = 0;
+  }
+}
+
+function draw() {
+  showDueBeat();
+  frame = requestAnimationFrame(draw);
+}
+
+function cancelQueue() {
+  clearInterval(interval);
+  cancelAnimationFrame(frame);
+  pending?.tone?.stop();
+  pending = null;
+  clock = null;
+}
+
+function begin(silent) {
+  // Preserve the beat and phase when moving between audio and visual clocks.
+  const remaining = clock ? (pending?.time ?? clock.next) - now() : 0.025;
+  const nextIndex = pending?.index ?? clock?.index ?? 0;
+  cancelQueue();
+  visualOnly = silent;
+  if (silent && !muted) notify('error');
+  clock = new BeatClock(bpm, beats, now() + remaining);
+  clock.index = nextIndex;
+  schedule();
+  interval = setInterval(schedule, 24);
+  draw();
+  render();
+}
+
+async function start() {
+  const id = ++attempt;
+  if (!playing) keepScreenOn();
+  playing = true;
+  render();
+  notify('warning', 5200);
+  if (muted) return begin(true);
+  try {
+    context ||= new (window.AudioContext || window.webkitAudioContext)();
+    context.onstatechange = () => {
+      if (playing && clock && !visualOnly && context.state !== 'running') begin(true);
+    };
+    await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, 900))]);
+    if (id === attempt) begin(context.state !== 'running');
+  } catch {
+    if (id === attempt) begin(true);
+  }
+}
+
+function stop() {
+  attempt++;
+  playing = visualOnly = false;
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+  // Let the final short envelope finish before suspending audio.
+  setTimeout(() => {
+    if (!playing && context?.state === 'running') context.suspend().catch(() => {});
+  }, 80);
+  cancelQueue();
+  displayBeat(0, false);
+  notify();
+  render();
+}
+
+play.onclick = () => playing ? stop() : start();
+sound.onclick = () => {
+  muted = !(muted || visualOnly);
+  save();
+  if (playing) start();
+  else render();
+};
+el('beat').onclick = () => {
+  beats = beats % 9 + 1;
+  if (clock) {
+    showDueBeat();
+    clock.beats = beats;
+    clock.index = 0;
+    if (pending) {
+      pending.tone?.stop();
+      clock.next = pending.time;
+      pending = null;
+      schedule();
+    }
+  }
+  save();
+  render();
+};
+
+function setTempo(value) {
+  const next = Math.max(20, Math.min(300, value));
+  if (next === bpm) return;
+  bpm = next;
+  if (clock) {
+    showDueBeat();
+    const time = now();
+    if (pending && pending.time > time) {
+      pending.tone?.stop();
+      clock.next = pending.time;
+      clock.index = pending.index;
+      pending = null;
+    }
+    clock.setTempo(bpm, time);
+    schedule();
+  }
+  save();
+  render();
+}
+
+function step(delta) {
+  taps.reset();
+  setTempo(bpm + delta);
+}
+
+function tap() {
+  const result = taps.tap(performance.now());
+  if (result) setTempo(result);
+}
+
+// Start on contact. Keyboard and assistive clicks have no pointer count.
+function contact(button, action, repeat = false) {
+  let timer;
+  function release() {
+    clearTimeout(timer);
+    button.classList.remove('pressed');
+  }
+  button.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    button.classList.add('pressed');
+    action();
+    if (repeat) {
+      const hold = () => { action(); timer = setTimeout(hold, 68); };
+      timer = setTimeout(hold, 390);
+    }
+  };
+  button.onlostpointercapture = button.onpointerup = button.onpointercancel = release;
+  window.addEventListener('blur', release);
+  button.onclick = event => { if (!event.detail) action(); };
+}
+
+contact(el('tap'), tap);
+contact(el('up'), () => step(1), true);
+contact(el('down'), () => step(-1), true);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open || event.target === language) return;
+  if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(1);
+  else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(-1);
+  else if (event.key === ' ' && !event.target.matches('button:focus-visible')) {
+    if (!event.repeat) play.click();
+  } else if (event.key.toLowerCase() === 't') {
+    if (!event.repeat) tap();
+  } else return;
+  event.preventDefault();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+window.addEventListener('pagehide', stop);
+for (let i = 0; i < 11; i++) document.querySelector('.vents').append(document.createElement('i'));
+translate();

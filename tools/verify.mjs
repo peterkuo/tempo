@@ -55,3 +55,94 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+const { BeatClock, TapTempo, inRange, clickSound } = createRequire(import.meta.url)('../tempo.js');
+
+test('invalid saved settings fall back to usable defaults', () => {
+  for (const value of [-1,19,301,24.5,'120',undefined,NaN,null]) {
+    assert.equal(inRange(value,20,300,120),120);
+  }
+  assert.equal(inRange(20,20,300,120),20);
+  assert.equal(inRange(9,1,9,4),9);
+  assert.equal(inRange(10,1,9,4),4);
+});
+
+test('tap tempo ignores accidental double touches and resets after a pause', () => {
+  const taps = new TapTempo();
+  assert.equal(taps.tap(0),undefined);
+  assert.equal(taps.tap(80),undefined);
+  assert.equal(taps.tap(500),120);
+  taps.tap(1010);
+  assert.equal(taps.tap(1500),120);
+  assert.equal(taps.tap(4700),undefined);
+  assert.equal(taps.tap(7700),20);
+  taps.reset();
+  for (let i=0;i<8;i++) taps.tap(8000+i*200);
+  assert.equal(taps.tap(9600),300);
+});
+
+test('irregular scheduler wakeups maintain tempo and bar order for ten minutes', () => {
+  for (const bpm of [20,120,137,300]) {
+    const clock = new BeatClock(bpm, 7, 0.1);
+    let index = 0;
+    for (let ms=0;ms<600000;ms+=17+ms%23) {
+      const event = clock.take(ms/1000);
+      if (!event) continue;
+      assert.equal(event.index,index%7);
+      assert.ok(Math.abs(event.time-(0.1+index*60/bpm)) < 1e-8);
+      assert.ok(event.time >= ms/1000);
+      index++;
+    }
+    assert.equal(index,bpm*10);
+  }
+});
+
+test('live tempo changes preserve the fraction of a beat remaining', () => {
+  const clock = new BeatClock(120,4,0);
+  clock.take(0);
+  clock.setTempo(60,0.25);
+  assert.equal(clock.take(0.6),undefined);
+  assert.deepEqual(clock.take(0.7),{time:0.75,index:1});
+});
+
+test('missed beats are skipped instead of replayed in a burst', () => {
+  const clock = new BeatClock(120,3,0);
+  clock.take(0);
+  assert.equal(clock.take(2.3),undefined);
+  assert.deepEqual(clock.take(2.48),{time:2.5,index:2});
+  assert.equal(clock.take(2.49),undefined);
+  assert.deepEqual(clock.take(2.98),{time:3,index:0});
+});
+
+test('audio accents are higher, bounded and short', () => {
+  const gain = {setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
+  const ctx = {
+    currentTime:1,
+    createGain:()=>({gain,connect(){}}),
+    createOscillator:()=>({frequency:{},connect:node=>node,
+      start(t){this.on=t;},stop(t){this.off=t;}})
+  };
+  const first = clickSound(ctx,1.05,true);
+  const next = clickSound(ctx,1.55,false);
+  assert.ok(first.frequency.value > next.frequency.value);
+  assert.equal(next.on-first.on,0.5);
+  assert.ok(first.off-first.on < 0.07);
+  assert.equal(clickSound(ctx,0.95,false).on,1);
+});
+
+test('a cache update removes only old versions under this scope', async () => {
+  const scope = 'https://example.org/webTempo/';
+  const prefix = 'webapp:' + scope + ':';
+  const removed = [];
+  const listeners = {};
+  const self = {registration:{scope},addEventListener(type,fn){ listeners[type] = fn; }};
+  const caches = {
+    async keys(){return [prefix+'v001',prefix+'v002','webapp:https://example.org/another/:v001'];},
+    async delete(key){removed.push(key);}
+  };
+  runInNewContext(read('sw.js'), {self, caches, importScripts(){}, RELEASE:'v002'});
+  let done;
+  listeners.activate({waitUntil(promise){done=promise;}});
+  await done;
+  assert.deepEqual(removed,[prefix+'v001']);
+});

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webTempo — a simple offline counter for phones, tablets and desktops.">
-  <title>webTempo</title>
+  <meta name="theme-color" content="#eeece6">
+  <meta name="description" content="webTempo — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
+  <title>webTempo · Metronome</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -14,38 +14,103 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./tempo.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">webTempo</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
-    </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+  <main dir="ltr">
+    <div class="panel">
+      <div class="meter">
+        <header>
+          <h1><svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M3 28 10 4h7l2 7m4 8 3 9H3m10-5L28 3m-6 3 5 4M7 23h16"/>
+          </svg>webTempo</h1>
+          <small id="version"></small>
+          <label class="tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/>
+            </svg>
+            <select id="language" aria-label="Language" dir="auto"></select>
+          </label>
+          <button class="tool" id="sound" aria-label="Mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path class="waves" d="M16 9q2.5 3 0 6m3-9q5 6 0 12"/>
+              <path class="cross" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+          <button class="tool" id="help" aria-label="Help" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.3 2.45Q12 12.25 12 13.8M12 17h.01"/>
+            </svg>
+          </button>
+        </header>
+        <div class="bezel">
+          <div class="lcd">
+            <div class="readout" aria-hidden="true">
+              <div class="speed">
+                <span><svg viewBox="0 0 16 20"><path fill="currentColor" stroke="none" d="M10 2h2v12c0 5-9 7-9 2 0-3 4-5 7-4z"/></svg>BPM</span>
+                <svg id="digits" viewBox="0 0 178 94"></svg>
+              </div>
+              <div class="measure">
+                <span data-text="beat" dir="auto">Beat</span>
+                <svg id="beats" viewBox="0 0 54 94"></svg>
+              </div>
+            </div>
+            <div id="pulse" aria-hidden="true"></div>
+            <output class="sr" id="value"></output>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="row">
+          <button id="tap" class="key">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9a6 6 0 1 1 12-3M8 8a3 3 0 1 1 6-1M9.5 14V7a1.5 1.5 0 0 1 3 0v5-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v3c0 2-1.5 4-2 6h-9L5 15a1.65 1.65 0 0 1 2.5-2l2 2Z"/>
+            </svg>
+            <span data-text="tap" dir="auto">Tap</span>
+          </button>
+          <button id="beat" class="key">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 17V6l12-3v11M8 9l12-3"/>
+              <g fill="currentColor"><ellipse cx="5" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="14.5" rx="3" ry="2.5"/></g>
+            </svg>
+            <span data-text="beat" dir="auto">Beat</span>
+          </button>
+        </div>
+        <div class="legend"><span data-text="tempo" dir="auto">Tempo</span></div>
+        <div class="row">
+          <button class="key step" id="down" aria-label="−1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+          <button class="key step" id="up" aria-label="+1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+        </div>
+        <button id="play" class="key">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M6 4v16l14-8Z"/><path class="stop" d="M5 5h14v14H5Z"/></svg>
+          <span dir="auto">Start</span>
+        </button>
+      </div>
+    </div>
+    <div class="base">
+      <div class="vents" aria-hidden="true"></div>
+      <div id="notice" role="status" dir="auto"></div>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <p data-text="guide"></p>
+    <p data-text="warning"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webTempo.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
-    <h3>Android</h3>
+    <h3 data-text="android">Android phones and tablets</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
     <footer>
