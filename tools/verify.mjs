@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { offlineHTML } from './offline.mjs';
 
-const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const { messages, detectLanguage, matchLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('18 languages, complete labels and primary language fallback', () => {
@@ -157,4 +157,62 @@ test('all 19 public URLs match the language menu and sitemap', () => {
   const links = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
   assert.deepEqual(links.map(match => match[1]), expected.map(entry => entry[1]));
   assert.ok(!read('offline.html').includes(base));
+});
+
+function website(url, online = true) {
+  const scripts = [];
+  const canonical = {};
+  const document = {
+    title: '180 BPM · 2', referrer: 'https://example.org/music?private=1',
+    querySelector(selector) {
+      if (selector === 'link[rel="canonical"]') return canonical;
+      const lang = selector.match(/hreflang="([^"]+)"/)[1];
+      return {href: 'https://peterkuo.github.io/webTempo/' + (lang === 'x-default' ? '' : '?lang='+lang)};
+    },
+    createElement: tag => ({ tag, dataset: {} }),
+    head: { appendChild: node => scripts.push(node) }
+  };
+  runInNewContext(read('site.js'), {
+    location: new URL(url), navigator: {onLine: online}, URLSearchParams, matchLanguage, messages,
+    language: { addEventListener() {} }, document
+  });
+  return {scripts, canonical:canonical.href};
+}
+
+test('GoatCounter counts only the webTempo page, without private parameters or button events', () => {
+  const base = 'https://peterkuo.github.io/webTempo/';
+  for (const page of ['', 'index.html']) {
+    const {scripts, canonical} = website(base+page+'?lang=ja');
+    assert.equal(canonical,base+'?lang=ja');
+    assert.equal(scripts.length,1);
+    assert.equal(scripts[0].async,true);
+    assert.equal(scripts[0].src,'https://gc.zgo.at/count.js');
+    assert.equal(scripts[0].dataset.goatcounter,'https://taione.goatcounter.com/count');
+    assert.deepEqual(JSON.parse(scripts[0].dataset.goatcounterSettings),
+      {title:'webTempo',path:'/webTempo/',no_events:true,referrer:'https://example.org/music'});
+  }
+});
+
+test('no counting on other projects, previews, offline copies or offline launches', () => {
+  for (const url of ['https://peterkuo.github.io/webTimer/','https://peterkuo.github.io/webTempo/other/',
+    'http://127.0.0.1:42571/', 'https://example.org/webTempo/', 'file:///webTempo/index.html',
+    'http://peterkuo.github.io/webTempo/','https://peterkuo.github.io/webTempo/offline.html']) {
+    assert.equal(website(url).scripts.length,0,url);
+  }
+  const base = 'https://peterkuo.github.io/webTempo/';
+  for (const suffix of ['', ...Object.keys(messages).map(code => '?lang='+code)]) {
+    assert.equal(website(base+suffix).scripts.length,1);
+    assert.equal(website(base+suffix,false).scripts.length,0);
+  }
+  for (const query of ['?lang=ja&bpm=180','?lang=private','?secret=123','?lang=fr&lang=ja']) {
+    assert.equal(website(base+query).scripts.length,0);
+  }
+  assert.doesNotMatch(read('sw.js'),/goatcounter|gc\.zgo\.at/);
+});
+
+test('Search Console verification stays in the website head only', () => {
+  const head = read('index.html').split('</head>')[0];
+  assert.equal(head.match(/name="google-site-verification"/g)?.length,1);
+  assert.ok(head.includes('<meta name="google-site-verification" content="sS6SFQzbdphaP0U0rp6P0CCp102t5rl9diOV5Gc1uXQ" />'));
+  assert.doesNotMatch(read('offline.html'),/google-site-verification|gc\.zgo\.at/);
 });

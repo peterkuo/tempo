@@ -2,7 +2,7 @@
 
 [Open webTempo](https://peterkuo.github.io/webTempo/) · [Standalone HTML](https://peterkuo.github.io/webTempo/offline.html)
 
-A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. The first run starts at 120 BPM with four beats per bar. Press **Start** to play.
+A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. On phones and tablets the case fills the available screen, with controls clear of the camera cutout and home indicator. The starting tempo is 120 BPM with four beats per bar. Press **Start** to play.
 
 ## Practice
 
@@ -27,7 +27,9 @@ For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or 
 
 ## Preferences and privacy
 
-Tempo, beats per bar, mute and manual language choices stay in local storage where available. Playback never starts automatically. No account, microphone, remote assets or analytics are used. The download contains no personal settings.
+Tempo, beats per bar, mute and manual language choices stay in local storage where available. Playback never starts automatically. No account or microphone is required. The download contains no personal settings.
+
+The online site uses [GoatCounter](https://www.goatcounter.com/help/privacy) for page views under the fixed path `/webTempo/`. Public language links can include the language code. Other query strings, button presses, tempo and beat settings are excluded. Local previews, offline launches and the standalone file skip analytics. A Google Search Console verification tag is included in the website only.
 
 Choose from 18 languages. Automatic uses the primary browser language and falls back to English if unsupported. A link such as [Traditional Chinese](https://peterkuo.github.io/webTempo/?lang=zh-TW) overrides a saved preference for that visit.
 

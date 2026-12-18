@@ -165,7 +165,7 @@ summary { cursor:pointer }
     --extra:clamp(0px,(var(--height) - var(--u) * 169) / 10,var(--u) * 2.7);
   }
 }
-@media (min-aspect-ratio: 11/10) and (max-height:740px), (min-aspect-ratio: 5/4) and (max-height:1050px) and (pointer:coarse) {
+@media (min-aspect-ratio: 11/10) and (max-height:740px) {
   :root { --u:max(2.65px,min(5.85px, var(--width) / 193, var(--height) / 92)) }
   main { width:calc(193 * var(--u)); padding-top:calc(4 * var(--u)) }
   .panel { display:grid; grid-template-columns:1fr 1fr; gap:calc(9 * var(--u)); padding-block:calc(4 * var(--u)) calc(6 * var(--u)) }
@@ -174,16 +174,119 @@ summary { cursor:pointer }
   .base { height:max(35px,calc(11 * var(--u))) }
   .vents { height:calc(5 * var(--u)) }
 }
-@media (max-height:370px) and (min-aspect-ratio:11/10) {
-  .panel { padding-block:calc(2 * var(--u)) calc(4 * var(--u)) }
-  .key { height:44px }
-  #play { height:44px; margin-top:18px }
-  .legend { height:30px }
-}
-@media (max-width:340px), (max-height:320px) {
-  .tool { width:38px; height:42px }
-  .row { gap:18px }
-  .key { letter-spacing:0 }
+/* On mobile the case is the viewport. Only the controls need safe insets. */
+@media (pointer:coarse), (max-width:1024px), (max-height:540px) {
+  :root {
+    --width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    --height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --u:clamp(2.8px,min(var(--width) / 100,var(--height) / 151),8px);
+    --extra:0px;
+    --rail:clamp(8px,2.7vmin,22px);
+    --pad:clamp(14px,4.6vmin,38px);
+    --gap:clamp(18px,3.45dvh,42px);
+  }
+  body { display:block; padding:0; background:#faf9f4 }
+  main {
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:calc(402px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    display:grid;
+    grid-template-rows:minmax(0,1fr) auto;
+    padding:max(var(--rail),env(safe-area-inset-top)) max(var(--rail),env(safe-area-inset-right))
+      env(safe-area-inset-bottom) max(var(--rail),env(safe-area-inset-left));
+    box-shadow:none; border-radius:0;
+  }
+  .panel {
+    display:grid;
+    grid-template-rows:minmax(0,1fr) minmax(0,1.06fr);
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--gap);
+    padding:calc(var(--gap) * .55) var(--pad) var(--gap);
+  }
+  .meter,.controls { display:grid; grid-template-columns:minmax(0,1fr); min-height:0; min-width:0; align-self:stretch }
+  .meter { grid-template-rows:auto minmax(0,1fr) }
+  header { margin:0 calc(-1.5 * var(--u)) calc(.58 * var(--gap)) 0 }
+  .tool { width:max(44px,calc(11 * var(--u))); height:max(44px,calc(11 * var(--u))) }
+  .tool svg { width:max(21px,calc(5.6 * var(--u))) }
+  .lcd {
+    height:100%; display:grid;
+    grid-template-rows:minmax(0,1fr) auto;
+    padding:calc(3.4 * var(--u)) calc(4 * var(--u));
+  }
+  .readout { min-height:0 }
+  .speed,.measure { container-type:size }
+  @container (max-aspect-ratio: 6/5) {
+    #digits { transform:skewX(-4deg) scaleY(1.28) }
+  }
+  @container (max-aspect-ratio: 1/3) {
+    #beats { transform:skewX(-4deg) scaleY(1.22) }
+  }
+  .speed,.measure { display:grid; grid-template-rows:auto minmax(0,1fr); grid-template-columns:100%; min-height:0 }
+  .readout span { font-size:calc(4 * var(--u)) }
+  .measure span { font-size:calc(3.35 * var(--u)) }
+  #digits,#beats { height:100%; width:100%; min-height:0; align-self:center }
+  #beats { width:82%; justify-self:center }
+  #pulse { margin-top:calc(2.9 * var(--u)) }
+  .controls {
+    grid-template-rows:1fr auto 1fr 1.52fr;
+    padding:0;
+  }
+  .row { min-height:0; gap:calc(6 * var(--u)) }
+  .legend { height:clamp(29px,5.6dvh,70px) }
+  .key { height:auto; min-height:44px; font-size:calc(4.6 * var(--u)) }
+  .key svg { width:calc(6 * var(--u)) }
+  .step svg { width:calc(8 * var(--u)) }
+  #play { height:auto; min-height:44px; margin-top:var(--gap); font-size:calc(5.4 * var(--u)) }
+  #play svg { width:calc(6.3 * var(--u)) }
+  .base { height:clamp(46px,7.4dvh,88px) }
+  .vents { height:min(3.4dvh,calc(6 * var(--u))) }
+  dialog { max-height:calc(var(--height) - 20px); max-width:calc(var(--width) - 16px) }
+  @media (orientation:landscape) {
+    :root {
+      --u:clamp(2.7px,min(var(--width) / 194,var(--height) / 86),8px);
+      --gap:clamp(16px,5.5dvh,46px);
+    }
+    main { min-height:calc(232px + env(safe-area-inset-top) + env(safe-area-inset-bottom)) }
+    .panel {
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-rows:minmax(0,1fr);
+      column-gap:calc(7.5 * var(--u));
+      padding-block:calc(.76 * var(--gap)) var(--gap);
+    }
+    .controls { padding-top:calc(1.6 * var(--u)) }
+    .legend { height:clamp(28px,10dvh,75px) }
+    .base { height:clamp(33px,10dvh,78px) }
+    .vents { height:min(5dvh,calc(5.5 * var(--u))) }
+    .readout span { font-size:calc(3.6 * var(--u)) }
+    .measure span { font-size:calc(3 * var(--u)) }
+    #notice { font-size:clamp(11px,3.6dvh,16px) }
+  }
+  @media (orientation:landscape) and (max-aspect-ratio:17/10) and (min-height:480px) {
+    .lcd { grid-template-columns:auto minmax(0,1fr); gap:calc(4 * var(--u)); align-items:center }
+    .readout { display:contents }
+    .speed { width:100%; height:100%; grid-column:1/-1 }
+    .speed span { font-size:calc(5 * var(--u)); height:auto }
+    .measure { container-type:normal; display:flex; width:auto; flex-direction:row; border:0; padding:0; gap:calc(2.5 * var(--u)) }
+    .measure span { margin:0; font-size:calc(4 * var(--u)) }
+    #beats { width:calc(9 * var(--u)); height:auto }
+    #pulse { margin:0; gap:calc(1 * var(--u)) }
+    #pulse i { height:calc(3.4 * var(--u)) }
+    .key { font-size:calc(5 * var(--u)) }
+    .step svg { width:calc(10 * var(--u)) }
+  }
+  @media (max-width:310px), (orientation:landscape) and (max-width:550px) {
+    h1 { font-size:14px }
+    h1 svg { display:none }
+    .tool { flex-shrink:1 }
+    .key { font-size:11px }
+    .key svg { width:15px }
+  }
+  @media (max-width:360px), (max-height:340px), (orientation:landscape) and (max-width:680px) {
+    .tool { width:38px; height:42px }
+    .key { letter-spacing:0 }
+    .row { gap:18px }
+  }
 }
 </style>
 </head>
