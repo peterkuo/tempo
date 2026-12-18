@@ -273,3 +273,97 @@ test('canceling a rescheduled note preserves earlier flashes and skips missed fr
   assert.equal(display.take(1.3),events[1]);
   assert.equal(display.take(1.5),undefined);
 });
+
+// Exercise the actual start/stop and display paths with independent clocks.
+// Advance the audio clock even when no animation frame is delivered.
+function player() {
+  let wall = 0, id = 0;
+  const frames = new Map(), timers = new Map(), notes = [], flashes = [];
+  const node = () => ({
+    dataset:{}, children:[], options:[], add(option){this.options.push(option);},
+    classList:{toggle(){},remove(){}}, addEventListener(){}, setAttribute(){},
+    querySelector:node, append(){}, replaceChildren(...items){
+      this.children = items;
+      this.childElementCount = items.length;
+    }
+  });
+  const nodes = new Map();
+  const sandbox = {
+    document:{
+      getElementById(key) {
+        if (!nodes.has(key)) nodes.set(key,node());
+        return nodes.get(key);
+      },
+      documentElement:{},querySelectorAll:()=>[],
+      createElement:node, createElementNS:node, querySelector:node, addEventListener(){}
+    },
+    window:{addEventListener(){}}, navigator:{}, location:{search:''}, URLSearchParams,
+    Option:class {}, messages, matchLanguage, detectLanguage, RELEASE:'test',
+    performance:{now:()=>wall},
+    requestAnimationFrame(fn){frames.set(++id,fn);return id;},
+    cancelAnimationFrame(key){frames.delete(key);},
+    setTimeout(fn,ms){timers.set(++id,{fn,at:wall+ms});return id;},
+    clearTimeout(key){timers.delete(key);}, setInterval(){},clearInterval(){},
+    audio:{get currentTime(){return wall/1000;},state:'running',outputLatency:0.05,async suspend(){}},
+    recordNote(ctx,time,accent){notes.push({time,accent});return {stop(){}};},
+    recordFlash(index,on){if(on)flashes.push({index,wall});}
+  };
+  const controls = runInNewContext(read('tempo.js')+'\n'+read('app.js')+`
+    context=audio;
+    clickSound=recordNote;
+    displayBeat=recordFlash;
+    playing=true;
+    startBar(false);
+    ({stop})
+  `,sandbox);
+  return {
+    notes, flashes, stop:controls.stop,
+    frame(ms) {
+      wall=ms;
+      for (const [key,fn] of [...frames]) {frames.delete(key);fn(wall);}
+    },
+    tick(ms) {
+      wall=ms;
+      for (const [key,t] of [...timers]) if(t.at<=wall){timers.delete(key);t.fn();}
+    }
+  };
+}
+
+test('a delayed first paint moves the downbeat and preserves its accent', () => {
+  const app=player();
+  app.frame(360);
+  assert.equal(app.notes.length,0);
+  app.frame(380);
+  assert.equal(app.notes.length,1);
+  assert.ok(Math.abs(app.notes[0].time-0.42)<1e-8 && app.notes[0].accent);
+  app.frame(440);
+  assert.equal(app.flashes.length,0);
+  app.frame(469);
+  app.tick(480);
+  assert.deepEqual(app.flashes,[{index:0,wall:469}]);
+});
+
+test('the deadline timer covers a late frame without a duplicate flash', () => {
+  const app=player();
+  app.frame(10);
+  app.frame(20);
+  app.tick(109);
+  assert.equal(app.flashes.length,0);
+  app.tick(111);
+  assert.deepEqual(app.flashes,[{index:0,wall:111}]);
+  app.frame(160);
+  assert.equal(app.flashes.length,1);
+});
+
+test('stop cancels both start frames and any pending flash', () => {
+  for (const count of [0,1,2]) {
+    const app=player();
+    for(let i=1;i<=count;i++) app.frame(10*i);
+    app.stop();
+    app.frame(400);
+    app.frame(420);
+    app.tick(600);
+    assert.equal(app.notes.length,count===2?1:0);
+    assert.equal(app.flashes.length,0);
+  }
+});

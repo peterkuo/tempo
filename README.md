@@ -2,7 +2,7 @@
 
 [Open webTempo](https://peterkuo.github.io/webTempo/) · [Standalone HTML](https://peterkuo.github.io/webTempo/offline.html)
 
-A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. On phones and tablets the case fills the available screen, with controls clear of the camera cutout and home indicator. The starting tempo is 120 BPM with four beats per bar. Press **Start** to play.
+A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. On phones and tablets the case fills the available screen, with controls clear of the camera cutout and home indicator. The starting tempo is 120 BPM with four beats per bar. Press **Start** to play. The first click waits briefly for the display to be ready. Subsequent clicks follow the audio clock, even if a screen update runs late.
 
 ## Practice
 

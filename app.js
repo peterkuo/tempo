@@ -53,6 +53,7 @@ let t, context, clock, interval, frame, pending, message, timeout;
 let playing = false;
 let visualOnly = false;
 let lastFrame = 0;
+let beatTimer;
 let offset = inRange(saved?.offset, -50, 350, 0);
 let litUntil = 0;
 let attempt = 0;
@@ -162,6 +163,7 @@ function schedule() {
     pending.tone = clickSound(context, pending.time, pending.index === 0 && beats > 1);
   }
   display.queue.push(pending);
+  updateDisplay(performance.now(), 0);
 }
 
 // Keep audio deadlines independent of the animation frame rate and speaker lag.
@@ -169,16 +171,35 @@ function draw() {
   const wall = performance.now();
   const halfFrame = Math.min(10, (wall - lastFrame) / 2);
   lastFrame = wall;
-  if (display.queue.length) {
-    const position = visualOnly ? wall / 1000 : outputPosition(context, wall) - offset / 1000;
-    const beat = display.take(position + halfFrame / 1000);
-    if (beat) {
-      displayBeat(beat.index, true);
-      litUntil = wall + 100;
-    }
-  }
+  updateDisplay(wall, halfFrame);
   if (litUntil && wall >= litUntil) clearFlash();
   frame = requestAnimationFrame(draw);
+}
+
+// Aim for the closest frame. If a frame is late, the timer can still update
+// the DOM for the next paint. Both paths consume the same beat exactly once.
+function updateDisplay(wall, leadMs) {
+  if (!display.queue.length) return;
+  const position = visualOnly ? wall / 1000 : outputPosition(context, wall) - offset / 1000;
+  const beat = display.take(position + leadMs / 1000);
+  if (beat) {
+    cancelBeatTimer();
+    displayBeat(beat.index, true);
+    litUntil = wall + 100;
+  }
+  const next = display.queue[0];
+  if (next && beatTimer === undefined) {
+    const delay = (next.time - position) * 1000;
+    beatTimer = setTimeout(() => {
+      beatTimer = undefined;
+      updateDisplay(performance.now(), 0);
+    }, Math.max(4, delay));
+  }
+}
+
+function cancelBeatTimer() {
+  clearTimeout(beatTimer);
+  beatTimer = undefined;
 }
 
 function clearFlash() {
@@ -190,6 +211,7 @@ function clearFlash() {
 function cancelQueue() {
   clearInterval(interval);
   cancelAnimationFrame(frame);
+  cancelBeatTimer();
   pending?.tone?.stop();
   pending = null;
   display.queue.length = 0;
@@ -215,8 +237,19 @@ function begin(silent) {
   render();
 }
 
+// Let the playing state paint before starting the first bar. The audio clock
+// is read only after the frame arrives, even when the first paint is slow.
+// Switching an active clock between sound and silence must preserve phase.
+function startBar(silent) {
+  if (silent || clock) return begin(silent);
+  frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => begin(context.state !== 'running'));
+  });
+}
+
 async function start() {
   const id = ++attempt;
+  if (!clock) cancelAnimationFrame(frame);
   if (!playing) {
     keepScreenOn();
     displayBeat(-1, false);
@@ -224,16 +257,16 @@ async function start() {
   playing = true;
   render();
   notify('warning', 5200);
-  if (muted) return begin(true);
+  if (muted) return startBar(true);
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
     context.onstatechange = () => {
       if (playing && clock && !visualOnly && context.state !== 'running') begin(true);
     };
     await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, 900))]);
-    if (id === attempt) begin(context.state !== 'running');
+    if (id === attempt) startBar(context.state !== 'running');
   } catch {
-    if (id === attempt) begin(true);
+    if (id === attempt) startBar(true);
   }
 }
 
@@ -263,6 +296,7 @@ el('beat').onclick = () => {
   beats = beats % 9 + 1;
   if (clock) {
     display.queue.length = 0;
+    cancelBeatTimer();
     clearFlash();
     clock.beats = beats;
     clock.index = 0;
@@ -285,6 +319,7 @@ function setTempo(value) {
     const time = now();
     if (pending && pending.time > time && display.queue.includes(pending)) {
       display.cancel(pending);
+      cancelBeatTimer();
       pending.tone?.stop();
       clock.next = pending.time;
       clock.index = pending.index;
