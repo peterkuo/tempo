@@ -1,6 +1,6 @@
 # webTempo
 
-[Open the local preview](http://127.0.0.1:42571/) · [Standalone HTML](offline.html)
+[Open webTempo](https://peterkuo.github.io/webTempo/) · [Standalone HTML](https://peterkuo.github.io/webTempo/offline.html)
 
 A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. The first run starts at 120 BPM with four beats per bar. Press **Start** to play.
 
@@ -16,12 +16,12 @@ A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop bro
 
 ## Home screen and offline use
 
-When the app is served over HTTPS, open it in a browser on your device.
+Open [webTempo](https://peterkuo.github.io/webTempo/) on your device.
 
 - **iPhone and iPad** — In Safari, tap Share → Add to Home Screen → Add.
 - **Android phones and tablets** — In Chrome, open ⋮ and select Install or Add to Home screen. Follow the prompts.
 
-Launch once online and let the files finish caching. Browser storage can be cleared by the device. The local preview URL works only on the computer running the server.
+Launch once online and let the files finish caching. Browser storage can be cleared by the device.
 
 For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `webTempo.html` in a browser with JavaScript enabled. All code, translations and the license are embedded. Download again for updates. Mobile file viewers may disable scripts.
 
@@ -29,7 +29,7 @@ For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or 
 
 Tempo, beats per bar, mute and manual language choices stay in local storage where available. Playback never starts automatically. No account, microphone, remote assets or analytics are used. The download contains no personal settings.
 
-Choose from 18 languages. Automatic uses the primary browser language and falls back to English if unsupported. A link such as [Traditional Chinese](http://127.0.0.1:42571/?lang=zh-TW) overrides a saved preference for that visit.
+Choose from 18 languages. Automatic uses the primary browser language and falls back to English if unsupported. A link such as [Traditional Chinese](https://peterkuo.github.io/webTempo/?lang=zh-TW) overrides a saved preference for that visit.
 
 ## Development
 
@@ -41,9 +41,9 @@ node --test tools/verify.mjs
 node tools/preview.mjs 42571
 ```
 
-Run `node tools/icons.mjs` when changing the icon artwork. Regenerate and commit `offline.html` after changes to the app, translations, styles, license or version. Pass a fresh port to preview changes without an older service worker cache.
+Open [the local preview](http://127.0.0.1:42571/) on the computer running the server. Run `node tools/icons.mjs` when changing the icon artwork. Regenerate and commit `offline.html` after changes to the app, translations, styles, license or version. Pass a fresh port to preview changes without an older service worker cache.
 
-For an authorized release, confirm the GitHub destination and Pages settings, commit changes on `main` and run `node tools/publish.mjs`. The script derives the next version from the remote, rebuilds the HTML, tests, pushes and verifies the commit. Verify the Pages deployment, displayed version and downloaded copy separately.
+GitHub Pages serves the root of `main` in [peterkuo/webTempo](https://github.com/peterkuo/webTempo). Keep the [sitemap](https://peterkuo.github.io/webTempo/sitemap.xml) and language links in sync. For an authorized release, commit changes on `main` and run `node tools/publish.mjs`. The script derives the next version from the remote, rebuilds the HTML, tests, pushes and verifies the commit. Verify the Pages deployment, displayed version and downloaded copy separately.
 
 ## Author and license
 

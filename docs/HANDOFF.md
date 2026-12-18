@@ -4,7 +4,7 @@
 
 ## 目前狀態
 
-- 使用者要求沿用 webapp-kit，把實體節拍器做成適合手機與平板的極簡工具。獨立 Git 專案，main，本機 v001。初始範本 545a63a，功能與測試 4927dde。沒有遠端或公開站。webTimer 與其他專案維持原狀。
+- 使用者要求沿用 webapp-kit，把實體節拍器做成適合手機與平板的極簡工具。獨立 Git 專案，main，首版 v001。初始範本 545a63a，功能與測試 4927dde。已依使用者指示建立公開的 [peterkuo/webTempo](https://github.com/peterkuo/webTempo)，origin 指向該庫。Pages 採 main 根目錄，正式入口為 [webTempo](https://peterkuo.github.io/webTempo/)。
 - 參考照片的薄荷綠、米白機身、液晶與圓角按鍵。橘色一鍵啟停、點拍測速、20–300 BPM、預設 120 BPM、每小節預設 4 拍及 1–9 拍循環是本版設計選擇。選 1 為等音。橫向手機和平板改為左右配置。
 - 共用庫規則快照 a38734fe84a1。本次無新增通用偏好。專屬調整只在 webTempo。授權與發布前待查項目見 [RIGHTS.md](RIGHTS.md)。
 
@@ -17,7 +17,7 @@
 
 ## 本機驗證
 
-- Node.js 24.20.0 共 11 項通過。含四種速度各模擬 10 分鐘、速度變更、跳過漏拍、點拍、重音、設定邊界、語言、下載、圖示與快取隔離。已核對離線檔及 MIT 全文。
+- Node.js 24.20.0 共 12 項通過。含四種速度各模擬 10 分鐘、速度變更、跳過漏拍、點拍、重音、設定邊界、語言、下載、圖示與快取隔離。已核對離線檔、MIT 全文、網站地圖及 19 個入口。
 - Windows 無頭 Edge 159 的滑鼠、鍵盤與觸控模擬通過。檢查開始、停止、重啟、靜音切換、加減長按、點拍、9 拍轉 1 拍、20 BPM 下限、螢幕常亮取得與釋放、音訊不可用時視覺節拍。120 BPM 前 5 個 Web Audio 排程時間相隔 0.5 秒，頻率依序為 1480、990、990、990、1480 Hz。未量測實體輸出。
 - 18 語系直橫向檢查含 320×568、360×800、375×667、390×844、768×1024、800×1280、1024×1366、分割視窗及桌面，含橫向模擬左右 47 px、底部 21 px 安全區。未見文字溢出或按鍵跳動。已驗自動繁中、未支援首選、手選日文與重載、阿拉伯文網址及返回自動。
 - 已驗 Service Worker 快取後斷網重載。斷網下 Ctrl+S、模擬 Meta+S 及問號下載皆與 offline.html 位元組相同。將下載檔單獨存入空目錄，以新的離線瀏覽器環境從 file:// 開啟，驗證切換語言、調速、重載、播放、停止及授權。
@@ -25,5 +25,5 @@
 ## 待驗與發布
 
 - 待 iPhone、iPad Safari、Android 手機與平板 Chrome 實機檢查瀏覽器與主畫面模式、直橫向、安全區、觸控、靜音開關、聽感與輸出延遲、鎖屏及切換 App、離線冷啟動及新版快取升級。Mac 實體 ⌘S 與各語系母語校對尚待驗證。
-- 明確要求發布後確認 GitHub 擁有者、名稱、可見性、分支、Pages 來源、正式網址、About 與 Website。正式網域、canonical、hreflang、網站地圖、GoatCounter 及 Search Console 均未設定。不要移植其他產品設定。
+- 首次發布已確認目標與公開範圍。已設定英文 About、Website、README、canonical、雙向 hreflang、x-default 與 sitemap.xml。site.js 依有效的 lang 網址選擇 canonical，切回選單時恢復自動入口。GoatCounter 與 Search Console 未設定，未提交索引。不要移植其他產品設定。
 - 先以 `git status -sb`、`git remote -v`、`git branch -vv` 查核。確認目的地且 main 乾淨後依共用流程用 `node tools/publish.mjs`。比較 HEAD 與 `git ls-remote origin refs/heads/main`，另等 Pages 部署，驗證正式站版本、節拍、語言及離線下載。

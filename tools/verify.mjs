@@ -146,3 +146,15 @@ test('a cache update removes only old versions under this scope', async () => {
   await done;
   assert.deepEqual(removed,[prefix+'v001']);
 });
+
+test('all 19 public URLs match the language menu and sitemap', () => {
+  const base = 'https://peterkuo.github.io/webTempo/';
+  const html = read('index.html');
+  const entries = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+  const expected = [['x-default', base], ...Object.keys(messages).map(code => [code, base+'?lang='+code])];
+  assert.deepEqual(entries.map(match => match.slice(1)), expected);
+  assert.ok(html.includes('rel="canonical" href="' + base + '"'));
+  const links = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
+  assert.deepEqual(links.map(match => match[1]), expected.map(entry => entry[1]));
+  assert.ok(!read('offline.html').includes(base));
+});
