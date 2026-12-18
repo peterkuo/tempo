@@ -1,29 +1,52 @@
 # webTempo
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+[Open the local preview](http://127.0.0.1:42571/) · [Standalone HTML](offline.html)
 
-## Offline use
+A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. The first run starts at 120 BPM with four beats per bar. Press **Start** to play.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+## Practice
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+- Tap **−** or **+** to change the tempo by 1 BPM. Hold to move faster between 20 and 300 BPM.
+- Press **Tap** in time with the music at least twice. The last six taps determine the tempo. Pause for over 3.1 seconds to start a new estimate.
+- Press **Beat** to cycle through 1–9 beats per bar. The first beat sounds higher. Choose **1** for an even pulse.
+- Tap the speaker to follow the moving bars in silence. Press **Stop** to finish. The globe changes the language. Open **?** for help without losing the beat.
+- Use the arrow keys for tempo and **T** to tap. With focus on the page, **Space** starts or stops playback. Focused controls retain their normal keyboard behavior.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally. Analytics are disabled until configured.
+**Keep the app visible.** Hiding the page stops playback. Locking the screen or switching apps can interrupt sound. The app requests a screen wake lock while playing when supported. Check media volume and mute settings. If audio is unavailable, follow the visual beat and tap the speaker to retry. Output latency depends on your device and headphones.
+
+## Home screen and offline use
+
+When the app is served over HTTPS, open it in a browser on your device.
+
+- **iPhone and iPad** — In Safari, tap Share → Add to Home Screen → Add.
+- **Android phones and tablets** — In Chrome, open ⋮ and select Install or Add to Home screen. Follow the prompts.
+
+Launch once online and let the files finish caching. Browser storage can be cleared by the device. The local preview URL works only on the computer running the server.
+
+For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `webTempo.html` in a browser with JavaScript enabled. All code, translations and the license are embedded. Download again for updates. Mobile file viewers may disable scripts.
+
+## Preferences and privacy
+
+Tempo, beats per bar, mute and manual language choices stay in local storage where available. Playback never starts automatically. No account, microphone, remote assets or analytics are used. The download contains no personal settings.
+
+Choose from 18 languages. Automatic uses the primary browser language and falls back to English if unsupported. A link such as [Traditional Chinese](http://127.0.0.1:42571/?lang=zh-TW) overrides a saved preference for that visit.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git. From the repository root, run
 
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs
+node tools/preview.mjs 42571
 ```
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Run `node tools/icons.mjs` when changing the icon artwork. Regenerate and commit `offline.html` after changes to the app, translations, styles, license or version. Pass a fresh port to preview changes without an older service worker cache.
+
+For an authorized release, confirm the GitHub destination and Pages settings, commit changes on `main` and run `node tools/publish.mjs`. The script derives the next version from the remote, rebuilds the HTML, tests, pushes and verifies the commit. Verify the Pages deployment, displayed version and downloaded copy separately.
 
 ## Author and license
 
 I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
 
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+Copyright © 2026 TaiOne · [MIT License](LICENSE) · [Sources and rights](docs/RIGHTS.md) · [Handoff](docs/HANDOFF.md)
