@@ -123,6 +123,18 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <section class="sync">
+      <label for="offset">
+        <i id="indicator" aria-hidden="true"></i>
+        <span data-text="sync">Beat display timing</span>
+        <span id="milliseconds" aria-hidden="true" dir="ltr">0 ms</span>
+      </label>
+      <div dir="ltr">
+        <input id="offset" type="range" min="-50" max="350" step="10" value="0" aria-describedby="syncHint">
+        <button id="resetOffset" type="button">↺ 0 ms</button>
+      </div>
+      <p id="syncHint" data-text="syncHint"></p>
+    </section>
     <p data-text="guide"></p>
     <p data-text="warning"></p>
     <!-- web:install -->

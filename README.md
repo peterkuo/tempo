@@ -10,6 +10,7 @@ A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop bro
 - Press **Tap** in time with the music at least twice. The last six taps determine the tempo. Pause for over 3.1 seconds to start a new estimate.
 - Press **Beat** to cycle through 1–9 beats per bar. The first beat sounds higher. Choose **1** for an even pulse.
 - Tap the speaker to follow the moving bars in silence. Press **Stop** to finish. The globe changes the language. Open **?** for help without losing the beat.
+- To fine-tune the flashing bars, start playback with sound and open **? → Beat display timing**. If the light flashes early, move the slider right. If it flashes late, move it left. Tap **↺ 0 ms** to reset. This changes only the display timing.
 - Use the arrow keys for tempo and **T** to tap. With focus on the page, **Space** starts or stops playback. Focused controls retain their normal keyboard behavior.
 
 **Keep the app visible.** Hiding the page stops playback. Locking the screen or switching apps can interrupt sound. The app requests a screen wake lock while playing when supported. Check media volume and mute settings. If audio is unavailable, follow the visual beat and tap the speaker to retry. Output latency depends on your device and headphones.
@@ -27,7 +28,7 @@ For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or 
 
 ## Preferences and privacy
 
-Tempo, beats per bar, mute and manual language choices stay in local storage where available. Playback never starts automatically. No account or microphone is required. The download contains no personal settings.
+Tempo, beats per bar, mute, display timing and manual language choices stay in local storage where available. Playback never starts automatically. No account or microphone is required. The download contains no personal settings.
 
 The online site uses [GoatCounter](https://www.goatcounter.com/help/privacy) for page views under the fixed path `/webTempo/`. Public language links can include the language code. Other query strings, button presses, tempo and beat settings are excluded. Local previews, offline launches and the standalone file skip analytics. A Google Search Console verification tag is included in the website only.
 

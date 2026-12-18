@@ -21,7 +21,9 @@ const messages = {
     "unmute": "Turn sound on",
     "guide": "Press Start to play. Hold − or + to change the tempo faster (20–300 BPM). Tap in rhythm at least twice to set the speed. Beat cycles through 1–9 beats per bar. The first beat is higher. Choose 1 for an even pulse. The speaker switches to visual beats.",
     "warning": "Keep the screen on. Locking or switching apps stops playback. Check mute and volume.",
-    "error": "Sound unavailable. Follow the display or tap the speaker to retry."
+    "error": "Sound unavailable. Follow the display or tap the speaker to retry.",
+    "sync": "Beat display timing",
+    "syncHint": "If the light flashes before the click, increase the delay. If it flashes late, decrease it."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -43,7 +45,9 @@ const messages = {
     "unmute": "開啟聲音",
     "guide": "按「開始」起拍。按住 − 或 + 可快速調整速度（20–300 BPM）。跟著音樂按「點拍」至少兩次就能設定速度。「拍數」可循環切換每小節 1 到 9 拍，第一拍音較高。選 1 拍可讓每拍同音。按喇叭可切換成無聲看拍。",
     "warning": "請保持亮屏，鎖屏或切換 App 會停拍。若聽不到，請檢查靜音及音量。",
-    "error": "無法播放聲音，請看螢幕跟拍，或按喇叭重試。"
+    "error": "無法播放聲音，請看螢幕跟拍，或按喇叭重試。",
+    "sync": "畫面拍點微調",
+    "syncHint": "燈號比聲音早亮就往右調，晚亮就往左調。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -65,7 +69,9 @@ const messages = {
     "unmute": "打开声音",
     "guide": "按“开始”起拍。按住 − 或 + 快速调整速度（20–300 BPM）。跟着音乐按“点拍”至少两次来设定速度。“拍数”可循环切换每小节 1 到 9 拍，第一拍音较高。选 1 拍可让每拍同音。按扬声器可切换为无声看拍。",
     "warning": "请保持亮屏，锁屏或切换应用会停拍。若听不到，请检查静音和音量。",
-    "error": "无法播放声音，请看屏幕跟拍，或按扬声器重试。"
+    "error": "无法播放声音，请看屏幕跟拍，或按扬声器重试。",
+    "sync": "画面拍点微调",
+    "syncHint": "指示灯比声音早亮就向右调，晚亮就向左调。"
   },
   "ja": {
     "name": "日本語",
@@ -87,7 +93,9 @@ const messages = {
     "unmute": "音を出す",
     "guide": "開始で演奏します。− または + の長押しでテンポを調整（20〜300 BPM）。曲に合わせてタップを2回以上押すとテンポが決まります。拍数は1〜9拍で切り替わり、最初の拍が高く鳴ります。1なら均等な音です。スピーカーで消音して表示だけでも使えます。",
     "warning": "画面ロックやアプリの切り替えで停止します。消音設定と音量を確認してください。",
-    "error": "音が出ません。表示に合わせるか、スピーカーを押して再試行してください。"
+    "error": "音が出ません。表示に合わせるか、スピーカーを押して再試行してください。",
+    "sync": "表示タイミング",
+    "syncHint": "光が音より早ければ右へ、遅ければ左へ調整します。"
   },
   "ko": {
     "name": "한국어",
@@ -109,7 +117,9 @@ const messages = {
     "unmute": "소리 켜기",
     "guide": "시작을 누르세요. − 또는 +를 길게 눌러 템포를 바꿉니다(20~300 BPM). 리듬에 맞춰 탭을 두 번 이상 누르면 속도가 설정됩니다. 박자로 한 마디를 1~9박으로 설정합니다. 첫 박은 높은 소리이며 1을 고르면 모두 같습니다. 스피커를 누르면 소리 없이 박자를 볼 수 있습니다.",
     "warning": "화면을 잠그거나 앱을 바꾸면 멈춥니다. 음소거와 음량을 확인하세요.",
-    "error": "소리를 재생할 수 없습니다. 화면을 보거나 스피커를 눌러 다시 시도하세요."
+    "error": "소리를 재생할 수 없습니다. 화면을 보거나 스피커를 눌러 다시 시도하세요.",
+    "sync": "화면 박자 조정",
+    "syncHint": "불빛이 소리보다 빠르면 오른쪽으로, 늦으면 왼쪽으로 조절하세요."
   },
   "es": {
     "name": "Español",
@@ -131,7 +141,9 @@ const messages = {
     "unmute": "Activar sonido",
     "guide": "Pulsa Iniciar. Mantén − o + para ajustar el tempo (20–300 BPM). Pulsa Tap al menos dos veces al ritmo de la música. Pulsos cambia el compás de 1 a 9 pulsos. El primero suena más agudo. Elige 1 para un sonido uniforme. El altavoz permite seguir el ritmo en silencio.",
     "warning": "Bloquear la pantalla o cambiar de app detiene el ritmo. Comprueba el volumen y el modo silencio.",
-    "error": "Sin audio. Sigue la pantalla o pulsa el altavoz para reintentar."
+    "error": "Sin audio. Sigue la pantalla o pulsa el altavoz para reintentar.",
+    "sync": "Sincronizar el pulso",
+    "syncHint": "Si la luz se adelanta al sonido, mueve el control a la derecha. Si se retrasa, a la izquierda."
   },
   "pt": {
     "name": "Português",
@@ -153,7 +165,9 @@ const messages = {
     "unmute": "Ativar som",
     "guide": "Toque em Iniciar. Segure − ou + para ajustar o tempo (20–300 BPM). Toque em Tap pelo menos duas vezes no ritmo da música. Batidas alterna entre 1 e 9 por compasso. A primeira é mais aguda. Escolha 1 para um som uniforme. Toque no alto-falante para seguir sem som.",
     "warning": "Bloquear a tela ou mudar de app interrompe o ritmo. Confira o volume e o modo silencioso.",
-    "error": "Sem áudio. Siga a tela ou toque no alto-falante para tentar de novo."
+    "error": "Sem áudio. Siga a tela ou toque no alto-falante para tentar de novo.",
+    "sync": "Sincronizar a luz",
+    "syncHint": "Se a luz vier antes do som, ajuste para a direita. Se vier depois, para a esquerda."
   },
   "fr": {
     "name": "Français",
@@ -175,7 +189,9 @@ const messages = {
     "unmute": "Activer le son",
     "guide": "Appuyez sur Démarrer. Maintenez − ou + pour régler le tempo (20 à 300 BPM). Touchez Tap au moins deux fois en rythme. Temps règle la mesure de 1 à 9 temps. Le premier est plus aigu. Choisissez 1 pour un son régulier. Le haut-parleur permet de suivre en silence.",
     "warning": "Verrouiller l’écran ou changer d’appli coupe le rythme. Vérifiez le volume et le mode silencieux.",
-    "error": "Son indisponible. Suivez l’écran ou touchez le haut-parleur pour réessayer."
+    "error": "Son indisponible. Suivez l’écran ou touchez le haut-parleur pour réessayer.",
+    "sync": "Synchronisation visuelle",
+    "syncHint": "Si le voyant précède le son, déplacez le curseur vers la droite. S’il est en retard, vers la gauche."
   },
   "de": {
     "name": "Deutsch",
@@ -197,7 +213,9 @@ const messages = {
     "unmute": "Ton einschalten",
     "guide": "Drücke Start. Halte − oder + für schnelle Änderungen (20–300 BPM). Tippe mindestens zweimal im Rhythmus auf Tap. Takt wechselt zwischen 1 und 9 Schlägen pro Takt. Der erste klingt höher. Mit 1 klingen alle gleich. Das Lautsprechersymbol schaltet auf lautlosen Betrieb.",
     "warning": "Bildschirmsperre oder App-Wechsel stoppt den Takt. Prüfe Lautstärke und Stummschaltung.",
-    "error": "Kein Ton. Folge der Anzeige oder tippe zum erneuten Versuch auf den Lautsprecher."
+    "error": "Kein Ton. Folge der Anzeige oder tippe zum erneuten Versuch auf den Lautsprecher.",
+    "sync": "Anzeige abstimmen",
+    "syncHint": "Leuchtet der Punkt vor dem Ton auf, schiebe den Regler nach rechts. Leuchtet er zu spät, nach links."
   },
   "it": {
     "name": "Italiano",
@@ -219,7 +237,9 @@ const messages = {
     "unmute": "Attiva audio",
     "guide": "Premi Avvia. Tieni premuto − o + per regolare il tempo (20–300 BPM). Premi Tap almeno due volte a ritmo. Battiti cambia il numero di battiti per misura da 1 a 9. Il primo è più acuto. Con 1 il suono è uniforme. Usa l’altoparlante per seguire il ritmo in silenzio.",
     "warning": "Il blocco schermo o il cambio di app ferma il ritmo. Controlla volume e modalità silenziosa.",
-    "error": "Audio non disponibile. Segui lo schermo o tocca l’altoparlante per riprovare."
+    "error": "Audio non disponibile. Segui lo schermo o tocca l’altoparlante per riprovare.",
+    "sync": "Sincronizza il lampo",
+    "syncHint": "Se la luce anticipa il suono, sposta il cursore a destra. Se è in ritardo, spostalo a sinistra."
   },
   "ru": {
     "name": "Русский",
@@ -241,7 +261,9 @@ const messages = {
     "unmute": "Включить звук",
     "guide": "Нажмите «Старт». Удерживайте − или + для быстрой смены темпа (20–300 BPM). Нажмите «Тап» в ритм хотя бы дважды. Кнопка «Доли» меняет число долей в такте от 1 до 9. Первая звучит выше. Выберите 1 для ровного звука. Динамик позволяет следить за ритмом без звука.",
     "warning": "Блокировка экрана или смена приложения остановит ритм. Проверьте звук и громкость.",
-    "error": "Нет звука. Следите за экраном или нажмите на динамик для повтора."
+    "error": "Нет звука. Следите за экраном или нажмите на динамик для повтора.",
+    "sync": "Синхронизация вспышки",
+    "syncHint": "Если вспышка опережает звук, сдвиньте ползунок вправо. Если запаздывает — влево."
   },
   "tr": {
     "name": "Türkçe",
@@ -263,7 +285,9 @@ const messages = {
     "unmute": "Sesi aç",
     "guide": "Başlat’a basın. Tempoyu ayarlamak için − veya + tuşunu basılı tutun (20–300 BPM). Vur tuşuna ritimle en az iki kez dokunun. Vuruş ile ölçü başına 1–9 vuruş seçin. İlk ses daha tizdir. Eşit sesler için 1’i seçin. Hoparlör simgesiyle ritmi sessiz izleyebilirsiniz.",
     "warning": "Ekranı kilitlemek veya uygulama değiştirmek ritmi durdurur. Sesi ve sessiz modu kontrol edin.",
-    "error": "Ses yok. Ekranı izleyin veya tekrar denemek için hoparlöre dokunun."
+    "error": "Ses yok. Ekranı izleyin veya tekrar denemek için hoparlöre dokunun.",
+    "sync": "Işık zamanlaması",
+    "syncHint": "Işık sesten önce yanıyorsa sağa, sonra yanıyorsa sola kaydırın."
   },
   "ar": {
     "name": "العربية",
@@ -285,7 +309,9 @@ const messages = {
     "unmute": "تشغيل الصوت",
     "guide": "اضغط على ابدأ. اضغط مطولًا على − أو + لتغيير السرعة من 20 إلى 300 نبضة في الدقيقة. اضغط على انقر مرتين على الأقل مع الإيقاع. اختر من 1 إلى 9 نبضات في المازورة. النبضة الأولى أعلى حدة. اختر 1 لتوحيد النغمة. اضغط على مكبر الصوت لمتابعة الإيقاع بصمت.",
     "warning": "يتوقف الإيقاع عند قفل الشاشة أو تبديل التطبيق. تحقق من مستوى الصوت ووضع الصامت.",
-    "error": "الصوت غير متاح. تابع الشاشة أو اضغط على مكبر الصوت لإعادة المحاولة."
+    "error": "الصوت غير متاح. تابع الشاشة أو اضغط على مكبر الصوت لإعادة المحاولة.",
+    "sync": "توقيت الوميض",
+    "syncHint": "إذا سبق الضوء الصوت فحرّك المؤشر إلى اليمين، وإذا تأخّر فحرّكه إلى اليسار."
   },
   "hi": {
     "name": "हिन्दी",
@@ -307,7 +333,9 @@ const messages = {
     "unmute": "आवाज़ चालू करें",
     "guide": "शुरू करें दबाएँ। गति बदलने के लिए − या + दबाए रखें (20–300 BPM)। लय के साथ कम से कम दो बार टैप दबाएँ। मात्रा से हर चक्र में 1 से 9 मात्राएँ चुनें। पहली की ध्वनि ऊँची है। एक समान ध्वनि के लिए 1 चुनें। बिना आवाज़ के लय देखने के लिए स्पीकर दबाएँ।",
     "warning": "स्क्रीन लॉक करने या ऐप बदलने से लय रुक जाती है। साइलेंट मोड और आवाज़ जाँचें।",
-    "error": "आवाज़ उपलब्ध नहीं है। स्क्रीन देखें या फिर कोशिश करने के लिए स्पीकर दबाएँ।"
+    "error": "आवाज़ उपलब्ध नहीं है। स्क्रीन देखें या फिर कोशिश करने के लिए स्पीकर दबाएँ।",
+    "sync": "रोशनी का समय",
+    "syncHint": "अगर रोशनी आवाज़ से पहले चमके तो स्लाइडर दाईं ओर खिसकाएँ। बाद में चमके तो बाईं ओर खिसकाएँ।"
   },
   "bn": {
     "name": "বাংলা",
@@ -329,7 +357,9 @@ const messages = {
     "unmute": "শব্দ চালু করুন",
     "guide": "শুরু চাপুন। গতি বদলাতে − বা + চেপে রাখুন (২০–৩০০ BPM)। তালে তালে অন্তত দুবার ট্যাপ চাপুন। মাত্রা চেপে প্রতি পর্বে ১ থেকে ৯টি মাত্রা বেছে নিন। প্রথমটির সুর উঁচু। সমান সুরের জন্য ১ বাছুন। নিঃশব্দে তাল দেখতে স্পিকার চাপুন।",
     "warning": "স্ক্রিন লক করলে বা অ্যাপ বদলালে তাল থামে। সাইলেন্ট মোড ও ভলিউম দেখুন।",
-    "error": "শব্দ নেই। স্ক্রিন দেখুন বা আবার চেষ্টা করতে স্পিকার চাপুন।"
+    "error": "শব্দ নেই। স্ক্রিন দেখুন বা আবার চেষ্টা করতে স্পিকার চাপুন।",
+    "sync": "আলোর সময়",
+    "syncHint": "শব্দের আগে আলো জ্বললে স্লাইডার ডানে সরান। পরে জ্বললে বামে সরান।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -351,7 +381,9 @@ const messages = {
     "unmute": "Aktifkan suara",
     "guide": "Tekan Mulai. Tahan − atau + untuk mengubah tempo (20–300 BPM). Tekan Ketuk setidaknya dua kali mengikuti irama. Ketukan memilih 1–9 ketukan per birama. Nada pertama lebih tinggi. Pilih 1 untuk nada seragam. Tekan pengeras suara untuk mengikuti irama tanpa suara.",
     "warning": "Mengunci layar atau beralih aplikasi menghentikan irama. Periksa volume dan mode senyap.",
-    "error": "Suara tidak tersedia. Ikuti layar atau tekan pengeras suara untuk mencoba lagi."
+    "error": "Suara tidak tersedia. Ikuti layar atau tekan pengeras suara untuk mencoba lagi.",
+    "sync": "Waktu kedipan",
+    "syncHint": "Jika lampu berkedip sebelum bunyi, geser ke kanan. Jika terlambat, geser ke kiri."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -373,7 +405,9 @@ const messages = {
     "unmute": "Bật tiếng",
     "guide": "Nhấn Bắt đầu. Giữ − hoặc + để chỉnh tốc độ (20–300 BPM). Nhấn Gõ ít nhất hai lần theo nhịp. Phách thay đổi số phách mỗi ô nhịp từ 1 đến 9. Phách đầu có âm cao hơn. Chọn 1 để các âm giống nhau. Nhấn loa để theo dõi nhịp không tiếng.",
     "warning": "Khóa màn hình hoặc chuyển ứng dụng sẽ dừng nhịp. Kiểm tra âm lượng và chế độ im lặng.",
-    "error": "Không có âm thanh. Theo dõi màn hình hoặc nhấn loa để thử lại."
+    "error": "Không có âm thanh. Theo dõi màn hình hoặc nhấn loa để thử lại.",
+    "sync": "Căn thời điểm đèn nháy",
+    "syncHint": "Nếu đèn nháy trước tiếng gõ, kéo sang phải. Nếu đèn nháy muộn, kéo sang trái."
   },
   "th": {
     "name": "ไทย",
@@ -395,7 +429,9 @@ const messages = {
     "unmute": "เปิดเสียง",
     "guide": "กดเริ่ม กด − หรือ + ค้างไว้เพื่อปรับความเร็ว (20–300 BPM) กดแตะตามจังหวะอย่างน้อยสองครั้ง กดจังหวะเพื่อเลือก 1–9 จังหวะต่อห้อง จังหวะแรกจะมีเสียงสูงกว่า เลือก 1 เพื่อให้เสียงเท่ากัน กดลำโพงเพื่อดูจังหวะแบบไม่มีเสียง",
     "warning": "การล็อกหน้าจอหรือสลับแอปจะหยุดจังหวะ ตรวจสอบระดับเสียงและโหมดปิดเสียง",
-    "error": "ไม่มีเสียง ให้ดูหน้าจอหรือกดลำโพงเพื่อลองอีกครั้ง"
+    "error": "ไม่มีเสียง ให้ดูหน้าจอหรือกดลำโพงเพื่อลองอีกครั้ง",
+    "sync": "ปรับจังหวะไฟ",
+    "syncHint": "ถ้าไฟกะพริบก่อนเสียงให้เลื่อนไปทางขวา ถ้าช้ากว่าเสียงให้เลื่อนไปทางซ้าย"
   }
 };
 

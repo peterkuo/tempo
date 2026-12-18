@@ -56,7 +56,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const { BeatClock, TapTempo, inRange, clickSound } = createRequire(import.meta.url)('../tempo.js');
+const { BeatClock, TapTempo, inRange, clickSound, BeatDisplay, outputPosition } = createRequire(import.meta.url)('../tempo.js');
 
 test('invalid saved settings fall back to usable defaults', () => {
   for (const value of [-1,19,301,24.5,'120',undefined,NaN,null]) {
@@ -215,4 +215,61 @@ test('Search Console verification stays in the website head only', () => {
   assert.equal(head.match(/name="google-site-verification"/g)?.length,1);
   assert.ok(head.includes('<meta name="google-site-verification" content="sS6SFQzbdphaP0U0rp6P0CCp102t5rl9diOV5Gc1uXQ" />'));
   assert.doesNotMatch(read('offline.html'),/google-site-verification|gc\.zgo\.at/);
+});
+
+test('display uses the device timestamp including any time since that sample', () => {
+  const ctx = {currentTime:9, baseLatency:0.01, outputLatency:0.04,
+    getOutputTimestamp:()=>({contextTime:8.8, performanceTime:9980})};
+  assert.ok(Math.abs(outputPosition(ctx,10000) - 8.82) < 1e-9);
+  ctx.getOutputTimestamp = () => ({contextTime:8.9, performanceTime:10020});
+  assert.ok(Math.abs(outputPosition(ctx,10000) - 8.88) < 1e-9);
+});
+
+test('missing, stale and uninitialized timestamps fall back to available latency estimates', () => {
+  for (const getOutputTimestamp of [undefined, () => { throw Error('unavailable'); },
+    () => ({contextTime:0, performanceTime:0}),
+    () => ({contextTime:3, performanceTime:1000}),
+    () => ({contextTime:40, performanceTime:9999})]) {
+    const ctx = {currentTime:10, outputLatency:0.16, baseLatency:0.01, getOutputTimestamp};
+    assert.ok(Math.abs(outputPosition(ctx,10000) - 9.83) < 1e-9);
+  }
+  assert.equal(outputPosition({currentTime:5},5000),5);
+  assert.equal(outputPosition({currentTime:5, baseLatency:-1, outputLatency:NaN},5000),5);
+});
+
+test('slow output and delayed flashes never stall the next audio beat at 300 BPM', () => {
+  const display = new BeatDisplay();
+  const clock = new BeatClock(300,2,0.05);
+  const scheduled = [], flashes = [];
+  for (let ms=0;ms<2000;ms++) {
+    if (ms%24===0) {
+      const event=clock.take(ms/1000);
+      if (event) {
+        scheduled.push(event);
+        display.queue.push(event);
+      }
+    }
+    if (ms%16===0) {
+      const position = outputPosition({currentTime:ms/1000, outputLatency:0.25},ms);
+      const event = display.take(position - 0.35 + 0.008);
+      if (event) flashes.push([event,ms]);
+    }
+  }
+  assert.equal(scheduled.length,11);
+  assert.equal(flashes.length,7);
+  flashes.forEach(([event,ms], i) => {
+    assert.equal(event,scheduled[i]);
+    assert.equal(event.index,i%2);
+    assert.ok(Math.abs(ms - (650+i*200)) <= 8);
+  });
+});
+
+test('canceling a rescheduled note preserves earlier flashes and skips missed frames', () => {
+  const display = new BeatDisplay();
+  const events = [1,1.2,1.4].map(time => ({time}));
+  display.queue.push(...events);
+  display.cancel(events[2]);
+  assert.equal(display.take(0.99),undefined);
+  assert.equal(display.take(1.3),events[1]);
+  assert.equal(display.take(1.5),undefined);
 });

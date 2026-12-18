@@ -41,6 +41,9 @@ const taps = new TapTempo();
 const play = el('play');
 const sound = el('sound');
 const pulse = el('pulse');
+const display = new BeatDisplay();
+const indicator = el('indicator');
+const adjustment = el('offset');
 let saved;
 try { saved = JSON.parse(localStorage.getItem('webTempo.settings')); } catch {}
 let bpm = inRange(saved?.bpm, 20, 300, 120);
@@ -49,6 +52,8 @@ let muted = saved?.muted === true;
 let t, context, clock, interval, frame, pending, message, timeout;
 let playing = false;
 let visualOnly = false;
+let lastFrame = 0;
+let offset = inRange(saved?.offset, -50, 350, 0);
 let litUntil = 0;
 let attempt = 0;
 let wakeLock;
@@ -62,7 +67,7 @@ async function keepScreenOn() {
 }
 
 function save() {
-  try { localStorage.setItem('webTempo.settings', JSON.stringify({ bpm, beats, muted })); } catch {}
+  try { localStorage.setItem('webTempo.settings', JSON.stringify({ bpm, beats, muted, offset })); } catch {}
 }
 
 function notify(key, duration = 0) {
@@ -71,6 +76,24 @@ function notify(key, duration = 0) {
   el('notice').textContent = t[key] || '';
   if (duration) timeout = setTimeout(() => notify(), duration);
 }
+
+function showOffset() {
+  adjustment.value = offset;
+  const text = (offset > 0 ? '+' : '') + offset + ' ms';
+  el('milliseconds').textContent = text;
+  adjustment.setAttribute('aria-valuetext', text);
+}
+adjustment.oninput = () => {
+  offset = adjustment.valueAsNumber;
+  showOffset();
+  save();
+};
+el('resetOffset').onclick = () => {
+  offset = 0;
+  showOffset();
+  save();
+};
+showOffset();
 
 // Seven segments in a 54 × 94 cell. Unlit segments remain faintly visible.
 const segments = [
@@ -105,6 +128,7 @@ function displayBeat(index, flash) {
     block.classList.toggle('active', i === index);
   }
   pulse.classList.toggle('flash', flash);
+  indicator.classList.toggle('flash', flash);
 }
 
 function render() {
@@ -114,7 +138,7 @@ function render() {
   if (el('value').textContent !== value) el('value').textContent = value;
   if (beats !== pulse.childElementCount) {
     pulse.replaceChildren(...Array.from({length:beats}, () => document.createElement('i')));
-    displayBeat(0, false);
+    displayBeat(playing ? -1 : 0, false);
   }
   el('beat').setAttribute('aria-label', t.beat + ' ' + beats);
   el('down').setAttribute('aria-disabled', bpm === 20);
@@ -129,28 +153,38 @@ function render() {
 function now() { return visualOnly ? performance.now() / 1000 : context.currentTime; }
 
 function schedule() {
-  showDueBeat();
-  if (pending) return;
-  pending = clock.take(now());
-  if (pending && !muted && !visualOnly) pending.tone = clickSound(context, pending.time, pending.index === 0 && beats > 1);
-}
-
-function showDueBeat() {
   const time = now();
-  if (pending && time >= pending.time) {
-    displayBeat(pending.index, true);
-    litUntil = pending.time + 0.115;
-    pending = null;
+  if (pending && pending.time > time) return;
+  pending = clock.take(time);
+  if (!pending) return;
+  if (!visualOnly) {
+    pending.time = Math.max(time, pending.time);
+    pending.tone = clickSound(context, pending.time, pending.index === 0 && beats > 1);
   }
-  if (litUntil && time >= litUntil) {
-    pulse.classList.remove('flash');
-    litUntil = 0;
-  }
+  display.queue.push(pending);
 }
 
+// Keep audio deadlines independent of the animation frame rate and speaker lag.
 function draw() {
-  showDueBeat();
+  const wall = performance.now();
+  const halfFrame = Math.min(10, (wall - lastFrame) / 2);
+  lastFrame = wall;
+  if (display.queue.length) {
+    const position = visualOnly ? wall / 1000 : outputPosition(context, wall) - offset / 1000;
+    const beat = display.take(position + halfFrame / 1000);
+    if (beat) {
+      displayBeat(beat.index, true);
+      litUntil = wall + 100;
+    }
+  }
+  if (litUntil && wall >= litUntil) clearFlash();
   frame = requestAnimationFrame(draw);
+}
+
+function clearFlash() {
+  pulse.classList.remove('flash');
+  indicator.classList.remove('flash');
+  litUntil = 0;
 }
 
 function cancelQueue() {
@@ -158,13 +192,17 @@ function cancelQueue() {
   cancelAnimationFrame(frame);
   pending?.tone?.stop();
   pending = null;
+  display.queue.length = 0;
+  clearFlash();
   clock = null;
 }
 
 function begin(silent) {
-  // Preserve the beat and phase when moving between audio and visual clocks.
-  const remaining = clock ? (pending?.time ?? clock.next) - now() : 0.025;
-  const nextIndex = pending?.index ?? clock?.index ?? 0;
+  // Only a future, unrendered beat can be moved to the other clock.
+  const time = clock ? now() : 0;
+  const future = pending && pending.time > time ? pending : null;
+  const remaining = clock ? (future?.time ?? clock.next) - time : Math.max(0.04, -offset / 1000 + 0.01);
+  const nextIndex = future?.index ?? clock?.index ?? 0;
   cancelQueue();
   visualOnly = silent;
   if (silent && !muted) notify('error');
@@ -172,13 +210,17 @@ function begin(silent) {
   clock.index = nextIndex;
   schedule();
   interval = setInterval(schedule, 24);
-  draw();
+  lastFrame = performance.now();
+  frame = requestAnimationFrame(draw);
   render();
 }
 
 async function start() {
   const id = ++attempt;
-  if (!playing) keepScreenOn();
+  if (!playing) {
+    keepScreenOn();
+    displayBeat(-1, false);
+  }
   playing = true;
   render();
   notify('warning', 5200);
@@ -220,10 +262,11 @@ sound.onclick = () => {
 el('beat').onclick = () => {
   beats = beats % 9 + 1;
   if (clock) {
-    showDueBeat();
+    display.queue.length = 0;
+    clearFlash();
     clock.beats = beats;
     clock.index = 0;
-    if (pending) {
+    if (pending && pending.time > now()) {
       pending.tone?.stop();
       clock.next = pending.time;
       pending = null;
@@ -239,9 +282,9 @@ function setTempo(value) {
   if (next === bpm) return;
   bpm = next;
   if (clock) {
-    showDueBeat();
     const time = now();
-    if (pending && pending.time > time) {
+    if (pending && pending.time > time && display.queue.includes(pending)) {
+      display.cancel(pending);
       pending.tone?.stop();
       clock.next = pending.time;
       clock.index = pending.index;

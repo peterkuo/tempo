@@ -52,6 +52,40 @@ class BeatClock {
   }
 }
 
+// Convert the device's playback position to seconds on the rendering clock.
+// A valid timestamp already includes output latency. Never subtract it twice.
+function outputPosition(context, wallMs) {
+  const rendered = context.currentTime;
+  let stamp;
+  try { stamp = context.getOutputTimestamp?.(); } catch { /* use latency hints */ }
+  if (stamp?.contextTime > 0 && stamp.performanceTime > 0) {
+    const age = (wallMs - stamp.performanceTime) / 1000;
+    const position = stamp.contextTime + age;
+    if (age >= -1 && age <= 0.25 && position <= rendered + 0.01 && position >= rendered - 2) {
+      return Math.min(position, rendered);
+    }
+  }
+  const latency = value => Number.isFinite(value) && value > 0 && value < 2 ? value : 0;
+  return rendered - latency(context.baseLatency) - latency(context.outputLatency);
+}
+
+// Audio can be several beats ahead of the speaker. Frames consume their own
+// queue, skipping stale flashes after a long frame instead of replaying them.
+class BeatDisplay {
+  queue = [];
+
+  take(position) {
+    let latest;
+    while (this.queue.length && this.queue[0].time <= position) latest = this.queue.shift();
+    return latest;
+  }
+
+  cancel(beat) {
+    const index = this.queue.indexOf(beat);
+    if (index >= 0) this.queue.splice(index, 1);
+  }
+}
+
 function clickSound(context, time, accent) {
   const tone = context.createOscillator();
   const level = context.createGain();
@@ -66,4 +100,4 @@ function clickSound(context, time, accent) {
   return tone;
 }
 
-if (typeof module !== 'undefined') module.exports = { TapTempo, BeatClock, clickSound, inRange };
+if (typeof module !== 'undefined') module.exports = { TapTempo, BeatClock, clickSound, inRange, outputPosition, BeatDisplay };
