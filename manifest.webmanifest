@@ -1,6 +1,6 @@
 {
-  "name": "webTempo",
-  "short_name": "webTempo",
+  "name": "Metronome",
+  "short_name": "Metronome",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }
