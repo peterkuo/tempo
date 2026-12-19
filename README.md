@@ -1,6 +1,8 @@
 # webTempo
 
-[Open webTempo](https://peterkuo.github.io/webTempo/) · [Standalone HTML](https://peterkuo.github.io/webTempo/offline.html)
+[Open webTempo](https://peterkuo.github.io/webTempo/) · [Standalone HTML](https://peterkuo.github.io/webTempo/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+
+After the first successful cache, use **? → Check for updates and install** to get a newer version. Reopening the site or Home Screen app keeps the installed version until you request an update. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
 A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop browsers. On phones and tablets the case fills the available screen, with controls clear of the camera cutout and home indicator. The starting tempo is 120 BPM with four beats per bar. Press **Start** to play. The first click waits briefly for the display to be ready. Subsequent clicks follow the audio clock, even if a screen update runs late.
 
