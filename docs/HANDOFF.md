@@ -1,5 +1,9 @@
 # webTempo 接手紀錄
 
+## v010 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v007 依開啟方式更新
 
 - 一般分頁在開啟或重載時自動查版，主畫面與獨立安裝版保留舊有 manual 快取，只有從說明按「檢查更新並安裝」才更新。browser 快取獨立，整批取得成功才換版。離線沿用可用快取，下載的 HTML 維持原版。此規則取代下方舊版兩種方式都手動更新的紀錄。
@@ -16,9 +20,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v006，沿用 https://peterkuo.github.io/webTempo/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
@@ -34,7 +38,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 
 - index.html、style.css 為機身及版面，app.js 繪製七段數字、處理觸控、鍵盤、設定、音訊與畫面。tempo.js 依音訊時鐘提前 90 ms 內排下一拍，每 24 ms 檢查。音訊中斷、無法啟用或靜音時用視覺節拍。播放中嘗試保持亮屏，頁面隱藏時停拍，回前景需手動開始。
 - 點拍取最近 6 次的平均間隔，間隔超過 3.1 秒重算。音效由 Web Audio 產生。webTempo.settings 保存 bpm、beats、muted、offset，webTempo.language 保存手選語言。locales.js 供 18 語系。網址指定優先，其次手選、自動首選、不支援則英文。無儲存權限仍可操作。
-- version.js 共用機身及 sw.js 的版本號。快取按 scope 和版本隔離。網站由 site.js 註冊快取，download.js 處理 Ctrl+S 與 ⌘S。新增資源要同步 sw.js、tools/preview.mjs 及單檔打包。單檔不含追蹤及個人設定。
+- version.js 共用機身及 sw.js 的版本號。快取按 scope 與開啟方式隔離。網站由 site.js 註冊快取，download.js 處理 Ctrl+S 與 ⌘S。新增資源要同步 sw.js、tools/preview.mjs 及單檔打包。單檔不含追蹤及個人設定。
 - 修改圖示用 `node tools/icons.mjs`。更新程式、版號、說明及授權後執行 `node tools/offline.mjs`，提交 offline.html。下載名 webTempo.html。驗證用 `node --test tools/verify.mjs`。本機預覽 `node tools/preview.mjs 42571`，開啟 [127.0.0.1](http://127.0.0.1:42571/)。遇到舊版快取可換埠。
 
 ## v004 起播同步
