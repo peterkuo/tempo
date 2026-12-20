@@ -1,0 +1,1812 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#eeece6">
+  <meta name="description" content="webTempo — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
+  <title>webTempo · Metronome</title>
+  <meta name="apple-mobile-web-app-title" content="Metronome">
+  <meta name="application-name" content="Metronome">
+  <meta name="robots" content="noindex">
+  <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
+}
+* { box-sizing:border-box }
+:root {
+  color:#223e3d;
+  font-family:Arial,"Helvetica Neue",system-ui,sans-serif;
+  --width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --height:calc(100dvh - 28px - var(--clear-top) - env(safe-area-inset-bottom));
+  --u:max(2.9px,min(4.45px, var(--width) / 100, var(--height) / 161));
+  --extra:0px;
+}
+body {
+  margin:0;
+  display:grid;
+  place-items:center;
+  min-height:100vh;
+  min-height:100dvh;
+  padding:calc(10px + var(--clear-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background:linear-gradient(125deg,#f7f6f2,#eeece6 54%,#e5e3dc);
+}
+button, select { cursor:pointer; font:inherit; color:inherit; border:0; padding:0; background:none; touch-action:manipulation }
+button, label { -webkit-tap-highlight-color:transparent }
+:focus-visible, label:has(:focus-visible) { outline:3px solid #00609f; outline-offset:3px }
+svg { display:block; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+main {
+  --rim:calc(4.6 * var(--u));
+  width:calc(100 * var(--u));
+  padding:var(--rim) var(--rim) 0;
+  border-radius:calc(10 * var(--u));
+  background:linear-gradient(120deg,#fffef8,#f7f6ef 30%,#eeece3);
+  box-shadow:inset 1px 2px 2px white,inset -2px -3px 4px #b5b1a588,
+    inset 0 -6px 10px #cecabd77,0 1px 0 #b6b2a8,0 3px 0 #e1ded4,
+    0 5px 0 #b6b2a7,0 7px 9px #443c302e,4px 14px 20px #49433333,12px 32px 55px #443d3229;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+.panel {
+  border-radius:calc(6.3 * var(--u));
+  background:linear-gradient(135deg,#ace6da,#91dace 35%,#82d1c6 80%,#88d5ca);
+  box-shadow:0 -1px 2px #5c766f96,0 2px 2px #fff,inset 0 0 0 1px #537f763d,inset 1px 2px 3px #fff9;
+  padding:calc(3 * var(--u)) calc(5.5 * var(--u)) calc(7 * var(--u));
+}
+header { display:flex; align-items:center; margin:var(--extra) calc(-2.2 * var(--u)) calc(3 * var(--u) + var(--extra)) 0; color:#214c49 }
+h1 { display:flex; align-items:center; gap:calc(1 * var(--u)); margin:0; font-size:calc(5.45 * var(--u)); letter-spacing:-.055em; font-weight:800 }
+h1 svg { width:1.17em; stroke-width:2.7 }
+#version { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#38655f }
+.tool {
+  position:relative; display:grid; place-items:center;
+  width:max(40px,calc(11 * var(--u))); height:max(44px,calc(11 * var(--u)));
+  border-radius:50%;
+}
+.tool svg { width:max(19px,calc(5.4 * var(--u))) }
+.tool:active { background:#135b5121 }
+select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px }
+.cross,.muted .waves,.stop,.playing .start { display:none }
+.muted .cross,.playing .stop { display:block }
+.bezel {
+  padding:calc(1.7 * var(--u));
+  border-radius:calc(4.6 * var(--u));
+  background:linear-gradient(155deg,#526863,#293d38 44%,#53655d);
+  box-shadow:0 -2px 3px #497c72,0 2px 2px #eafff6,inset 0 2px 2px #182f2da1;
+}
+.lcd {
+  position:relative;
+  border-radius:calc(3.1 * var(--u));
+  padding:calc(4 * var(--u) + var(--extra)) calc(4.5 * var(--u));
+  color:#20312b;
+  background:linear-gradient(120deg,#ffffff18 40%,transparent 40.3%),linear-gradient(155deg,#b2c2a8,#cfdbc0 64%,#b1c2a7);
+  box-shadow:inset 0 2px 8px #12261eb3,inset 0 0 2px 1px #314139;
+}
+.readout { display:flex; align-items:stretch; justify-content:space-between; filter:drop-shadow(1px 2px 0 #2339291a) }
+.readout span {
+  display:flex; gap:.25em; align-items:center; justify-content:center;
+  height:calc(5 * var(--u)); margin-bottom:calc(1.4 * var(--u));
+  font-size:calc(3.55 * var(--u)); font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+}
+.speed { width:68% }
+.speed span { justify-content:flex-start }
+.speed span svg { height:1.32em }
+.measure { width:25%; display:flex; flex-direction:column; align-items:center; justify-content:space-between; border-left:1px solid #20312b54; padding-left:4% }
+.measure span { font-size:calc(3.22 * var(--u)); letter-spacing:0; white-space:nowrap }
+#digits,#beats { stroke:none; fill:currentColor; transform:skewX(-4deg) }
+#digits { width:100% }
+#beats { width:76% }
+#pulse { display:flex; gap:calc(1.35 * var(--u)); margin-top:calc(3.6 * var(--u)) }
+#pulse i { flex:1; height:calc(2.55 * var(--u)); border-radius:calc(.55 * var(--u)); background:#223e3233 }
+#pulse.flash i.active { background:#14251c }
+#pulse i.active { background:#506354; box-shadow:0 1px 1px #23392938 }
+.controls { padding-top:calc(6 * var(--u) + var(--extra)) }
+.row { display:flex; gap:calc(5.7 * var(--u)) }
+.key {
+  --edge:#b7b6aa;
+  --face:linear-gradient(#fffef9,#efeee5);
+  --shade:#b4b3a885;
+  display:flex; flex:1; align-items:center; justify-content:center;
+  gap:calc(1.9 * var(--u)); height:max(44px,calc(12.9 * var(--u) + var(--extra)));
+  position:relative;
+  font-weight:700; font-size:calc(4.1 * var(--u)); letter-spacing:.045em; text-transform:uppercase;
+  border-radius:100px;
+  background:var(--face);
+  box-shadow:inset 0 2px 2px #fff9,inset 0 -2px 3px var(--shade),0 3px 0 var(--edge),
+    0 4px 3px #081d1c99,0 2px 0 4px #274842,0 2px 0 5px #bcf3e7,0 3px 2px 5px #c8faef,0 -1px 3px 5px #447f7675,0 8px 8px 3px #34645a42;
+}
+.key svg { width:calc(5.25 * var(--u)) }
+.key:active,.key.pressed {
+  top:2px;
+  box-shadow:inset 0 2px 5px #0002,0 1px 0 var(--edge),0 0 0 4px #274842,
+    0 0 0 5px #bcf3e7,0 1px 2px 5px #c8faef,0 -3px 3px 5px #447f7675;
+}
+#tap,.step { touch-action:none }
+.legend {
+  height:calc(11 * var(--u) + var(--extra)); padding:calc(1 * var(--u)) 17% 0;
+  display:flex; align-items:center; gap:calc(2.3 * var(--u)); justify-content:center;
+  font-weight:700; font-size:calc(3.15 * var(--u)); letter-spacing:.14em; text-transform:uppercase; color:#2d615d;
+}
+.legend::before,.legend::after { content:""; height:.48em; flex:1; margin-top:.45em; border-top:1.5px solid; opacity:.75 }
+.legend::before { border-left:1.5px solid }
+.legend::after { border-right:1.5px solid }
+.step svg { width:calc(7.1 * var(--u)); stroke-width:2.7 }
+.step[aria-disabled=true] svg { opacity:.35 }
+#play {
+  --face:linear-gradient(#ff9e69,#fc7b46 78%,#f87947);
+  --edge:#b94d2b;
+  --shade:#cd542d8c;
+  width:100%; margin-top:calc(7.6 * var(--u) + var(--extra)); height:max(48px,calc(15.4 * var(--u) + var(--extra)));
+  color:#382820; font-size:calc(4.65 * var(--u)); letter-spacing:.08em;
+}
+#play svg { width:calc(5.6 * var(--u)); fill:currentColor }
+.base { height:max(51px,calc(16 * var(--u))); display:grid; place-items:center; position:relative }
+.vents {
+  width:calc(41 * var(--u)); height:calc(6.4 * var(--u));
+  display:flex; align-items:center; justify-content:space-between;
+}
+.vents i { width:4.1%; height:100%; border-radius:99px; background:#63655c; box-shadow:inset 1px 2px 3px #272c28,0 1px 1px white }
+.vents i:nth-child(2),.vents i:nth-last-child(2) { height:82% }
+.vents i:first-child,.vents i:last-child { height:55% }
+#notice { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:clamp(11px,calc(3.3 * var(--u)),15px); line-height:1.22; font-weight:600 }
+.base:has(#notice:not(:empty)) .vents { visibility:hidden }
+dialog { color:#203d39; background:#fcfbf6; width:min(92vw,440px); max-height:88dvh; border:0; border-radius:22px; padding:0 22px 20px; line-height:1.5; overflow-wrap:anywhere }
+dialog::backdrop { background:#14262366 }
+.sync { margin-top:16px; padding:14px; background:#e2f1ec; border-radius:14px }
+.sync label,.sync div { display:flex; align-items:center; gap:10px }
+.sync label { font-weight:600 }
+#indicator { width:16px; height:16px; flex:none; border-radius:50%; background:#aac8be; box-shadow:inset 0 1px 3px #1b53494a }
+#indicator.flash { background:#123e36 }
+#milliseconds { margin-inline-start:auto; font-variant-numeric:tabular-nums; white-space:nowrap }
+.sync div { margin-block:6px }
+#offset { flex:1; min-width:0; height:44px; margin:0; accent-color:#17685b }
+#resetOffset { min-height:44px; padding:0 9px; background:#fff; border-radius:10px; font-size:14px; font-weight:600 }
+#syncHint { margin:0; font-size:.9rem }
+form { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; padding:12px 0; background:inherit; border-bottom:1px solid #d5dcd2 }
+h2,h3 { margin:0; font-size:1.15rem }
+#close { font-size:28px; width:44px; height:44px; border-radius:50%; background:#dcece6 }
+a { color:#126557 }
+#offline { display:block; padding:12px; background:#dff3eb; border-radius:12px; margin-bottom:1em; font-weight:600 }
+small { white-space:nowrap }
+h3 + p { margin-top:.25em }
+footer { font-size:.9em; border-top:1px solid #ccc }
+pre { white-space:pre-wrap }
+summary { cursor:pointer }
+@media (orientation:portrait) {
+  :root {
+    --u:max(2.9px,min(5.65px, var(--width) / 100, var(--height) / 168));
+    --extra:clamp(0px,(var(--height) - var(--u) * 169) / 10,var(--u) * 2.7);
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height:740px) {
+  :root { --u:max(2.65px,min(5.85px, var(--width) / 193, var(--height) / 92)) }
+  main { width:calc(193 * var(--u)); padding-top:calc(4 * var(--u)) }
+  .panel { display:grid; grid-template-columns:1fr 1fr; gap:calc(9 * var(--u)); padding-block:calc(4 * var(--u)) calc(6 * var(--u)) }
+  .controls { padding-top:calc(3 * var(--u)); align-self:center }
+  .meter { align-self:center }
+  .base { height:max(35px,calc(11 * var(--u))) }
+  .vents { height:calc(5 * var(--u)) }
+}
+/* On mobile the case is the viewport. Only the controls need safe insets. */
+@media (pointer:coarse), (max-width:1024px), (max-height:540px) {
+  :root {
+    --width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    --height:calc(100dvh - var(--clear-top) - env(safe-area-inset-bottom));
+    --u:clamp(2.8px,min(var(--width) / 100,var(--height) / 151),8px);
+    --extra:0px;
+    --rail:clamp(8px,2.7vmin,22px);
+    --pad:clamp(14px,4.6vmin,38px);
+    --gap:clamp(18px,3.45dvh,42px);
+  }
+  body { display:block; padding:0; background:#faf9f4 }
+  main {
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:calc(402px + var(--clear-top) + env(safe-area-inset-bottom));
+    display:grid;
+    grid-template-rows:minmax(0,1fr) auto;
+    padding:max(var(--rail),var(--clear-top)) max(var(--rail),env(safe-area-inset-right))
+      env(safe-area-inset-bottom) max(var(--rail),env(safe-area-inset-left));
+    box-shadow:none; border-radius:0;
+  }
+  .panel {
+    display:grid;
+    grid-template-rows:minmax(0,1fr) minmax(0,1.06fr);
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--gap);
+    padding:calc(var(--gap) * .55) var(--pad) var(--gap);
+  }
+  .meter,.controls { display:grid; grid-template-columns:minmax(0,1fr); min-height:0; min-width:0; align-self:stretch }
+  .meter { grid-template-rows:auto minmax(0,1fr) }
+  header { margin:0 calc(-1.5 * var(--u)) calc(.58 * var(--gap)) 0 }
+  .tool { width:max(44px,calc(11 * var(--u))); height:max(44px,calc(11 * var(--u))) }
+  .tool svg { width:max(21px,calc(5.6 * var(--u))) }
+  .lcd {
+    height:100%; display:grid;
+    grid-template-rows:minmax(0,1fr) auto;
+    padding:calc(3.4 * var(--u)) calc(4 * var(--u));
+  }
+  .readout { min-height:0 }
+  .speed,.measure { container-type:size }
+  @container (max-aspect-ratio: 6/5) {
+    #digits { transform:skewX(-4deg) scaleY(1.28) }
+  }
+  @container (max-aspect-ratio: 1/3) {
+    #beats { transform:skewX(-4deg) scaleY(1.22) }
+  }
+  .speed,.measure { display:grid; grid-template-rows:auto minmax(0,1fr); grid-template-columns:100%; min-height:0 }
+  .readout span { font-size:calc(4 * var(--u)) }
+  .measure span { font-size:calc(3.35 * var(--u)) }
+  #digits,#beats { height:100%; width:100%; min-height:0; align-self:center }
+  #beats { width:82%; justify-self:center }
+  #pulse { margin-top:calc(2.9 * var(--u)) }
+  .controls {
+    grid-template-rows:1fr auto 1fr 1.52fr;
+    padding:0;
+  }
+  .row { min-height:0; gap:calc(6 * var(--u)) }
+  .legend { height:clamp(29px,5.6dvh,70px) }
+  .key { height:auto; min-height:44px; font-size:calc(4.6 * var(--u)) }
+  .key svg { width:calc(6 * var(--u)) }
+  .step svg { width:calc(8 * var(--u)) }
+  #play { height:auto; min-height:44px; margin-top:var(--gap); font-size:calc(5.4 * var(--u)) }
+  #play svg { width:calc(6.3 * var(--u)) }
+  .base { height:clamp(46px,7.4dvh,88px) }
+  .vents { height:min(3.4dvh,calc(6 * var(--u))) }
+  dialog { max-height:calc(var(--height) - 20px); max-width:calc(var(--width) - 16px) }
+  @media (orientation:landscape) {
+    :root {
+      --u:clamp(2.7px,min(var(--width) / 194,var(--height) / 86),8px);
+      --gap:clamp(16px,5.5dvh,46px);
+    }
+    main { min-height:calc(232px + var(--clear-top) + env(safe-area-inset-bottom)) }
+    .panel {
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-rows:minmax(0,1fr);
+      column-gap:calc(7.5 * var(--u));
+      padding-block:calc(.76 * var(--gap)) var(--gap);
+    }
+    .controls { padding-top:calc(1.6 * var(--u)) }
+    .legend { height:clamp(28px,10dvh,75px) }
+    .base { height:clamp(33px,10dvh,78px) }
+    .vents { height:min(5dvh,calc(5.5 * var(--u))) }
+    .readout span { font-size:calc(3.6 * var(--u)) }
+    .measure span { font-size:calc(3 * var(--u)) }
+    #notice { font-size:clamp(11px,3.6dvh,16px) }
+  }
+  @media (orientation:landscape) and (max-aspect-ratio:17/10) and (min-height:480px) {
+    .lcd { grid-template-columns:auto minmax(0,1fr); gap:calc(4 * var(--u)); align-items:center }
+    .readout { display:contents }
+    .speed { width:100%; height:100%; grid-column:1/-1 }
+    .speed span { font-size:calc(5 * var(--u)); height:auto }
+    .measure { container-type:normal; display:flex; width:auto; flex-direction:row; border:0; padding:0; gap:calc(2.5 * var(--u)) }
+    .measure span { margin:0; font-size:calc(4 * var(--u)) }
+    #beats { width:calc(9 * var(--u)); height:auto }
+    #pulse { margin:0; gap:calc(1 * var(--u)) }
+    #pulse i { height:calc(3.4 * var(--u)) }
+    .key { font-size:calc(5 * var(--u)) }
+    .step svg { width:calc(10 * var(--u)) }
+  }
+  @media (max-width:310px), (orientation:landscape) and (max-width:550px) {
+    h1 { font-size:14px }
+    h1 svg { display:none }
+    .tool { flex-shrink:1 }
+    .key { font-size:11px }
+    .key svg { width:15px }
+  }
+  @media (max-width:360px), (max-height:340px), (orientation:landscape) and (max-width:680px) {
+    .tool { width:38px; height:42px }
+    .key { letter-spacing:0 }
+    .row { gap:18px }
+  }
+}
+
+#update:not([hidden]) {
+  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
+  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+}
+#update:disabled { opacity: .7 }
+#updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main dir="ltr">
+    <div class="panel">
+      <div class="meter">
+        <header>
+          <h1><svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M3 28 10 4h7l2 7m4 8 3 9H3m10-5L28 3m-6 3 5 4M7 23h16"/>
+          </svg>webTempo</h1>
+          <small id="version"></small>
+          <label class="tool">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/>
+            </svg>
+            <select id="language" aria-label="Language" dir="auto"></select>
+          </label>
+          <button class="tool" id="sound" aria-label="Mute">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path class="waves" d="M16 9q2.5 3 0 6m3-9q5 6 0 12"/>
+              <path class="cross" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+          <button class="tool" id="help" aria-label="Help" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.3 2.45Q12 12.25 12 13.8M12 17h.01"/>
+            </svg>
+          </button>
+        </header>
+        <div class="bezel">
+          <div class="lcd">
+            <div class="readout" aria-hidden="true">
+              <div class="speed">
+                <span><svg viewBox="0 0 16 20"><path fill="currentColor" stroke="none" d="M10 2h2v12c0 5-9 7-9 2 0-3 4-5 7-4z"/></svg>BPM</span>
+                <svg id="digits" viewBox="0 0 178 94"></svg>
+              </div>
+              <div class="measure">
+                <span data-text="beat" dir="auto">Beat</span>
+                <svg id="beats" viewBox="0 0 54 94"></svg>
+              </div>
+            </div>
+            <div id="pulse" aria-hidden="true"></div>
+            <output class="sr" id="value"></output>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="row">
+          <button id="tap" class="key">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9a6 6 0 1 1 12-3M8 8a3 3 0 1 1 6-1M9.5 14V7a1.5 1.5 0 0 1 3 0v5-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v3c0 2-1.5 4-2 6h-9L5 15a1.65 1.65 0 0 1 2.5-2l2 2Z"/>
+            </svg>
+            <span data-text="tap" dir="auto">Tap</span>
+          </button>
+          <button id="beat" class="key">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 17V6l12-3v11M8 9l12-3"/>
+              <g fill="currentColor"><ellipse cx="5" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="14.5" rx="3" ry="2.5"/></g>
+            </svg>
+            <span data-text="beat" dir="auto">Beat</span>
+          </button>
+        </div>
+        <div class="legend"><span data-text="tempo" dir="auto">Tempo</span></div>
+        <div class="row">
+          <button class="key step" id="down" aria-label="−1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+          <button class="key step" id="up" aria-label="+1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
+        </div>
+        <button id="play" class="key">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M6 4v16l14-8Z"/><path class="stop" d="M5 5h14v14H5Z"/></svg>
+          <span dir="auto">Start</span>
+        </button>
+      </div>
+    </div>
+    <div class="base">
+      <div class="vents" aria-hidden="true"></div>
+      <div id="notice" role="status" dir="auto"></div>
+    </div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <section class="sync">
+      <label for="offset">
+        <i id="indicator" aria-hidden="true"></i>
+        <span data-text="sync">Beat display timing</span>
+        <span id="milliseconds" aria-hidden="true" dir="ltr">0 ms</span>
+      </label>
+      <div dir="ltr">
+        <input id="offset" type="range" min="-50" max="350" step="10" value="0" aria-describedby="syncHint">
+        <button id="resetOffset" type="button">↺ 0 ms</button>
+      </div>
+      <p id="syncHint" data-text="syncHint"></p>
+    </section>
+    <p data-text="guide"></p>
+    <p data-text="warning"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v009';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "Use the button above to update this installed app.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "android": "Android phones and tablets",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "start": "Start",
+    "stop": "Stop",
+    "tap": "Tap",
+    "beat": "Beat",
+    "tempo": "Tempo",
+    "mute": "Mute",
+    "unmute": "Turn sound on",
+    "guide": "Press Start to play. Hold − or + to change the tempo faster (20–300 BPM). Tap in rhythm at least twice to set the speed. Beat cycles through 1–9 beats per bar. The first beat is higher. Choose 1 for an even pulse. The speaker switches to visual beats.",
+    "warning": "Keep the screen on. Locking or switching apps stops playback. Check mute and volume.",
+    "error": "Sound unavailable. Follow the display or tap the speaker to retry.",
+    "sync": "Beat display timing",
+    "syncHint": "If the light flashes before the click, increase the delay. If it flashes late, decrease it."
+  },
+  "zh-TW": {
+    "browserUpdates": "瀏覽器每次開啟都會自動查版，有新版就更新。",
+    "updates": "安裝版保留目前版本。按上方按鈕才會檢查並安裝新版。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "android": "Android 手機和平板",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "start": "開始",
+    "stop": "停止",
+    "tap": "點拍",
+    "beat": "拍數",
+    "tempo": "速度",
+    "mute": "靜音",
+    "unmute": "開啟聲音",
+    "guide": "按「開始」起拍。按住 − 或 + 可快速調整速度（20–300 BPM）。跟著音樂按「點拍」至少兩次就能設定速度。「拍數」可循環切換每小節 1 到 9 拍，第一拍音較高。選 1 拍可讓每拍同音。按喇叭可切換成無聲看拍。",
+    "warning": "請保持亮屏，鎖屏或切換 App 會停拍。若聽不到，請檢查靜音及音量。",
+    "error": "無法播放聲音，請看螢幕跟拍，或按喇叭重試。",
+    "sync": "畫面拍點微調",
+    "syncHint": "燈號比聲音早亮就往右調，晚亮就往左調。"
+  },
+  "zh-CN": {
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "安装版仅在你按上方按钮时更新。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "android": "Android 手机和平板",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "start": "开始",
+    "stop": "停止",
+    "tap": "点拍",
+    "beat": "拍数",
+    "tempo": "速度",
+    "mute": "静音",
+    "unmute": "打开声音",
+    "guide": "按“开始”起拍。按住 − 或 + 快速调整速度（20–300 BPM）。跟着音乐按“点拍”至少两次来设定速度。“拍数”可循环切换每小节 1 到 9 拍，第一拍音较高。选 1 拍可让每拍同音。按扬声器可切换为无声看拍。",
+    "warning": "请保持亮屏，锁屏或切换应用会停拍。若听不到，请检查静音和音量。",
+    "error": "无法播放声音，请看屏幕跟拍，或按扬声器重试。",
+    "sync": "画面拍点微调",
+    "syncHint": "指示灯比声音早亮就向右调，晚亮就向左调。"
+  },
+  "ja": {
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は上のボタンで更新します。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "android": "Android スマートフォンとタブレット",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "start": "開始",
+    "stop": "停止",
+    "tap": "タップ",
+    "beat": "拍数",
+    "tempo": "テンポ",
+    "mute": "消音",
+    "unmute": "音を出す",
+    "guide": "開始で演奏します。− または + の長押しでテンポを調整（20〜300 BPM）。曲に合わせてタップを2回以上押すとテンポが決まります。拍数は1〜9拍で切り替わり、最初の拍が高く鳴ります。1なら均等な音です。スピーカーで消音して表示だけでも使えます。",
+    "warning": "画面ロックやアプリの切り替えで停止します。消音設定と音量を確認してください。",
+    "error": "音が出ません。表示に合わせるか、スピーカーを押して再試行してください。",
+    "sync": "表示タイミング",
+    "syncHint": "光が音より早ければ右へ、遅ければ左へ調整します。"
+  },
+  "ko": {
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치한 앱은 위 버튼을 눌러 업데이트하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "android": "Android 휴대전화 및 태블릿",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "start": "시작",
+    "stop": "정지",
+    "tap": "탭",
+    "beat": "박자",
+    "tempo": "템포",
+    "mute": "음소거",
+    "unmute": "소리 켜기",
+    "guide": "시작을 누르세요. − 또는 +를 길게 눌러 템포를 바꿉니다(20~300 BPM). 리듬에 맞춰 탭을 두 번 이상 누르면 속도가 설정됩니다. 박자로 한 마디를 1~9박으로 설정합니다. 첫 박은 높은 소리이며 1을 고르면 모두 같습니다. 스피커를 누르면 소리 없이 박자를 볼 수 있습니다.",
+    "warning": "화면을 잠그거나 앱을 바꾸면 멈춥니다. 음소거와 음량을 확인하세요.",
+    "error": "소리를 재생할 수 없습니다. 화면을 보거나 스피커를 눌러 다시 시도하세요.",
+    "sync": "화면 박자 조정",
+    "syncHint": "불빛이 소리보다 빠르면 오른쪽으로, 늦으면 왼쪽으로 조절하세요."
+  },
+  "es": {
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Usa el botón de arriba para actualizar la aplicación instalada.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "android": "Teléfonos y tabletas Android",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "tap": "Tap",
+    "beat": "Pulsos",
+    "tempo": "Tempo",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "guide": "Pulsa Iniciar. Mantén − o + para ajustar el tempo (20–300 BPM). Pulsa Tap al menos dos veces al ritmo de la música. Pulsos cambia el compás de 1 a 9 pulsos. El primero suena más agudo. Elige 1 para un sonido uniforme. El altavoz permite seguir el ritmo en silencio.",
+    "warning": "Bloquear la pantalla o cambiar de app detiene el ritmo. Comprueba el volumen y el modo silencio.",
+    "error": "Sin audio. Sigue la pantalla o pulsa el altavoz para reintentar.",
+    "sync": "Sincronizar el pulso",
+    "syncHint": "Si la luz se adelanta al sonido, mueve el control a la derecha. Si se retrasa, a la izquierda."
+  },
+  "pt": {
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Use o botão acima para atualizar o app instalado.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "android": "Celulares e tablets Android",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "tap": "Tap",
+    "beat": "Batidas",
+    "tempo": "Tempo",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "guide": "Toque em Iniciar. Segure − ou + para ajustar o tempo (20–300 BPM). Toque em Tap pelo menos duas vezes no ritmo da música. Batidas alterna entre 1 e 9 por compasso. A primeira é mais aguda. Escolha 1 para um som uniforme. Toque no alto-falante para seguir sem som.",
+    "warning": "Bloquear a tela ou mudar de app interrompe o ritmo. Confira o volume e o modo silencioso.",
+    "error": "Sem áudio. Siga a tela ou toque no alto-falante para tentar de novo.",
+    "sync": "Sincronizar a luz",
+    "syncHint": "Se a luz vier antes do som, ajuste para a direita. Se vier depois, para a esquerda."
+  },
+  "fr": {
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Utilisez le bouton ci-dessus pour mettre à jour l’application installée.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "android": "Téléphones et tablettes Android",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "start": "Démarrer",
+    "stop": "Arrêter",
+    "tap": "Tap",
+    "beat": "Temps",
+    "tempo": "Tempo",
+    "mute": "Couper le son",
+    "unmute": "Activer le son",
+    "guide": "Appuyez sur Démarrer. Maintenez − ou + pour régler le tempo (20 à 300 BPM). Touchez Tap au moins deux fois en rythme. Temps règle la mesure de 1 à 9 temps. Le premier est plus aigu. Choisissez 1 pour un son régulier. Le haut-parleur permet de suivre en silence.",
+    "warning": "Verrouiller l’écran ou changer d’appli coupe le rythme. Vérifiez le volume et le mode silencieux.",
+    "error": "Son indisponible. Suivez l’écran ou touchez le haut-parleur pour réessayer.",
+    "sync": "Synchronisation visuelle",
+    "syncHint": "Si le voyant précède le son, déplacez le curseur vers la droite. S’il est en retard, vers la gauche."
+  },
+  "de": {
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Die installierte App wird nur über die Schaltfläche oben aktualisiert.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "android": "Android-Smartphones und -Tablets",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "start": "Start",
+    "stop": "Stopp",
+    "tap": "Tap",
+    "beat": "Takt",
+    "tempo": "Tempo",
+    "mute": "Stummschalten",
+    "unmute": "Ton einschalten",
+    "guide": "Drücke Start. Halte − oder + für schnelle Änderungen (20–300 BPM). Tippe mindestens zweimal im Rhythmus auf Tap. Takt wechselt zwischen 1 und 9 Schlägen pro Takt. Der erste klingt höher. Mit 1 klingen alle gleich. Das Lautsprechersymbol schaltet auf lautlosen Betrieb.",
+    "warning": "Bildschirmsperre oder App-Wechsel stoppt den Takt. Prüfe Lautstärke und Stummschaltung.",
+    "error": "Kein Ton. Folge der Anzeige oder tippe zum erneuten Versuch auf den Lautsprecher.",
+    "sync": "Anzeige abstimmen",
+    "syncHint": "Leuchtet der Punkt vor dem Ton auf, schiebe den Regler nach rechts. Leuchtet er zu spät, nach links."
+  },
+  "it": {
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Usa il pulsante sopra per aggiornare l’app installata.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "android": "Telefoni e tablet Android",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "start": "Avvia",
+    "stop": "Ferma",
+    "tap": "Tap",
+    "beat": "Battiti",
+    "tempo": "Tempo",
+    "mute": "Silenzia",
+    "unmute": "Attiva audio",
+    "guide": "Premi Avvia. Tieni premuto − o + per regolare il tempo (20–300 BPM). Premi Tap almeno due volte a ritmo. Battiti cambia il numero di battiti per misura da 1 a 9. Il primo è più acuto. Con 1 il suono è uniforme. Usa l’altoparlante per seguire il ritmo in silenzio.",
+    "warning": "Il blocco schermo o il cambio di app ferma il ritmo. Controlla volume e modalità silenziosa.",
+    "error": "Audio non disponibile. Segui lo schermo o tocca l’altoparlante per riprovare.",
+    "sync": "Sincronizza il lampo",
+    "syncHint": "Se la luce anticipa il suono, sposta il cursore a destra. Se è in ritardo, spostalo a sinistra."
+  },
+  "ru": {
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Обновите установленное приложение кнопкой выше.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "android": "Телефоны и планшеты Android",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "start": "Старт",
+    "stop": "Стоп",
+    "tap": "Тап",
+    "beat": "Доли",
+    "tempo": "Темп",
+    "mute": "Выключить звук",
+    "unmute": "Включить звук",
+    "guide": "Нажмите «Старт». Удерживайте − или + для быстрой смены темпа (20–300 BPM). Нажмите «Тап» в ритм хотя бы дважды. Кнопка «Доли» меняет число долей в такте от 1 до 9. Первая звучит выше. Выберите 1 для ровного звука. Динамик позволяет следить за ритмом без звука.",
+    "warning": "Блокировка экрана или смена приложения остановит ритм. Проверьте звук и громкость.",
+    "error": "Нет звука. Следите за экраном или нажмите на динамик для повтора.",
+    "sync": "Синхронизация вспышки",
+    "syncHint": "Если вспышка опережает звук, сдвиньте ползунок вправо. Если запаздывает — влево."
+  },
+  "tr": {
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı yukarıdaki düğmeyle güncelleyin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "android": "Android telefonlar ve tabletler",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "start": "Başlat",
+    "stop": "Durdur",
+    "tap": "Vur",
+    "beat": "Vuruş",
+    "tempo": "Tempo",
+    "mute": "Sessize al",
+    "unmute": "Sesi aç",
+    "guide": "Başlat’a basın. Tempoyu ayarlamak için − veya + tuşunu basılı tutun (20–300 BPM). Vur tuşuna ritimle en az iki kez dokunun. Vuruş ile ölçü başına 1–9 vuruş seçin. İlk ses daha tizdir. Eşit sesler için 1’i seçin. Hoparlör simgesiyle ritmi sessiz izleyebilirsiniz.",
+    "warning": "Ekranı kilitlemek veya uygulama değiştirmek ritmi durdurur. Sesi ve sessiz modu kontrol edin.",
+    "error": "Ses yok. Ekranı izleyin veya tekrar denemek için hoparlöre dokunun.",
+    "sync": "Işık zamanlaması",
+    "syncHint": "Işık sesten önce yanıyorsa sağa, sonra yanıyorsa sola kaydırın."
+  },
+  "ar": {
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اضغط على الزر أعلاه.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "android": "هواتف وأجهزة Android اللوحية",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "start": "ابدأ",
+    "stop": "توقف",
+    "tap": "انقر",
+    "beat": "نبضات",
+    "tempo": "السرعة",
+    "mute": "كتم الصوت",
+    "unmute": "تشغيل الصوت",
+    "guide": "اضغط على ابدأ. اضغط مطولًا على − أو + لتغيير السرعة من 20 إلى 300 نبضة في الدقيقة. اضغط على انقر مرتين على الأقل مع الإيقاع. اختر من 1 إلى 9 نبضات في المازورة. النبضة الأولى أعلى حدة. اختر 1 لتوحيد النغمة. اضغط على مكبر الصوت لمتابعة الإيقاع بصمت.",
+    "warning": "يتوقف الإيقاع عند قفل الشاشة أو تبديل التطبيق. تحقق من مستوى الصوت ووضع الصامت.",
+    "error": "الصوت غير متاح. تابع الشاشة أو اضغط على مكبر الصوت لإعادة المحاولة.",
+    "sync": "توقيت الوميض",
+    "syncHint": "إذا سبق الضوء الصوت فحرّك المؤشر إلى اليمين، وإذا تأخّر فحرّكه إلى اليسار."
+  },
+  "hi": {
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को ऊपर के बटन से अपडेट करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "android": "Android फ़ोन और टैबलेट",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "start": "शुरू करें",
+    "stop": "रोकें",
+    "tap": "टैप",
+    "beat": "मात्रा",
+    "tempo": "गति",
+    "mute": "आवाज़ बंद करें",
+    "unmute": "आवाज़ चालू करें",
+    "guide": "शुरू करें दबाएँ। गति बदलने के लिए − या + दबाए रखें (20–300 BPM)। लय के साथ कम से कम दो बार टैप दबाएँ। मात्रा से हर चक्र में 1 से 9 मात्राएँ चुनें। पहली की ध्वनि ऊँची है। एक समान ध्वनि के लिए 1 चुनें। बिना आवाज़ के लय देखने के लिए स्पीकर दबाएँ।",
+    "warning": "स्क्रीन लॉक करने या ऐप बदलने से लय रुक जाती है। साइलेंट मोड और आवाज़ जाँचें।",
+    "error": "आवाज़ उपलब्ध नहीं है। स्क्रीन देखें या फिर कोशिश करने के लिए स्पीकर दबाएँ।",
+    "sync": "रोशनी का समय",
+    "syncHint": "अगर रोशनी आवाज़ से पहले चमके तो स्लाइडर दाईं ओर खिसकाएँ। बाद में चमके तो बाईं ओर खिसकाएँ।"
+  },
+  "bn": {
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে উপরের বোতাম চাপুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "android": "Android ফোন ও ট্যাবলেট",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "start": "শুরু",
+    "stop": "থামুন",
+    "tap": "ট্যাপ",
+    "beat": "মাত্রা",
+    "tempo": "গতি",
+    "mute": "শব্দ বন্ধ করুন",
+    "unmute": "শব্দ চালু করুন",
+    "guide": "শুরু চাপুন। গতি বদলাতে − বা + চেপে রাখুন (২০–৩০০ BPM)। তালে তালে অন্তত দুবার ট্যাপ চাপুন। মাত্রা চেপে প্রতি পর্বে ১ থেকে ৯টি মাত্রা বেছে নিন। প্রথমটির সুর উঁচু। সমান সুরের জন্য ১ বাছুন। নিঃশব্দে তাল দেখতে স্পিকার চাপুন।",
+    "warning": "স্ক্রিন লক করলে বা অ্যাপ বদলালে তাল থামে। সাইলেন্ট মোড ও ভলিউম দেখুন।",
+    "error": "শব্দ নেই। স্ক্রিন দেখুন বা আবার চেষ্টা করতে স্পিকার চাপুন।",
+    "sync": "আলোর সময়",
+    "syncHint": "শব্দের আগে আলো জ্বললে স্লাইডার ডানে সরান। পরে জ্বললে বামে সরান।"
+  },
+  "id": {
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Perbarui aplikasi terinstal dengan tombol di atas.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "android": "Ponsel dan tablet Android",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "start": "Mulai",
+    "stop": "Berhenti",
+    "tap": "Ketuk",
+    "beat": "Ketukan",
+    "tempo": "Tempo",
+    "mute": "Bisukan",
+    "unmute": "Aktifkan suara",
+    "guide": "Tekan Mulai. Tahan − atau + untuk mengubah tempo (20–300 BPM). Tekan Ketuk setidaknya dua kali mengikuti irama. Ketukan memilih 1–9 ketukan per birama. Nada pertama lebih tinggi. Pilih 1 untuk nada seragam. Tekan pengeras suara untuk mengikuti irama tanpa suara.",
+    "warning": "Mengunci layar atau beralih aplikasi menghentikan irama. Periksa volume dan mode senyap.",
+    "error": "Suara tidak tersedia. Ikuti layar atau tekan pengeras suara untuk mencoba lagi.",
+    "sync": "Waktu kedipan",
+    "syncHint": "Jika lampu berkedip sebelum bunyi, geser ke kanan. Jika terlambat, geser ke kiri."
+  },
+  "vi": {
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Dùng nút phía trên để cập nhật ứng dụng đã cài.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "android": "Điện thoại và máy tính bảng Android",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "start": "Bắt đầu",
+    "stop": "Dừng",
+    "tap": "Gõ",
+    "beat": "Phách",
+    "tempo": "Tốc độ",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "guide": "Nhấn Bắt đầu. Giữ − hoặc + để chỉnh tốc độ (20–300 BPM). Nhấn Gõ ít nhất hai lần theo nhịp. Phách thay đổi số phách mỗi ô nhịp từ 1 đến 9. Phách đầu có âm cao hơn. Chọn 1 để các âm giống nhau. Nhấn loa để theo dõi nhịp không tiếng.",
+    "warning": "Khóa màn hình hoặc chuyển ứng dụng sẽ dừng nhịp. Kiểm tra âm lượng và chế độ im lặng.",
+    "error": "Không có âm thanh. Theo dõi màn hình hoặc nhấn loa để thử lại.",
+    "sync": "Căn thời điểm đèn nháy",
+    "syncHint": "Nếu đèn nháy trước tiếng gõ, kéo sang phải. Nếu đèn nháy muộn, kéo sang trái."
+  },
+  "th": {
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "กดปุ่มด้านบนเพื่ออัปเดตแอปที่ติดตั้ง",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "android": "โทรศัพท์และแท็บเล็ต Android",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "start": "เริ่ม",
+    "stop": "หยุด",
+    "tap": "แตะ",
+    "beat": "จังหวะ",
+    "tempo": "ความเร็ว",
+    "mute": "ปิดเสียง",
+    "unmute": "เปิดเสียง",
+    "guide": "กดเริ่ม กด − หรือ + ค้างไว้เพื่อปรับความเร็ว (20–300 BPM) กดแตะตามจังหวะอย่างน้อยสองครั้ง กดจังหวะเพื่อเลือก 1–9 จังหวะต่อห้อง จังหวะแรกจะมีเสียงสูงกว่า เลือก 1 เพื่อให้เสียงเท่ากัน กดลำโพงเพื่อดูจังหวะแบบไม่มีเสียง",
+    "warning": "การล็อกหน้าจอหรือสลับแอปจะหยุดจังหวะ ตรวจสอบระดับเสียงและโหมดปิดเสียง",
+    "error": "ไม่มีเสียง ให้ดูหน้าจอหรือกดลำโพงเพื่อลองอีกครั้ง",
+    "sync": "ปรับจังหวะไฟ",
+    "syncHint": "ถ้าไฟกะพริบก่อนเสียงให้เลื่อนไปทางขวา ถ้าช้ากว่าเสียงให้เลื่อนไปทางซ้าย"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Metronome",
+  "zh-TW": "節拍器",
+  "zh-CN": "节拍器",
+  "ja": "メトロノーム",
+  "ko": "메트로놈",
+  "es": "Metrónomo",
+  "pt": "Metrônomo",
+  "fr": "Métronome",
+  "de": "Metronom",
+  "it": "Metronomo",
+  "ru": "Метроном",
+  "tr": "Metronom",
+  "ar": "بندول الإيقاع",
+  "hi": "मेट्रोनोम",
+  "bn": "মেট্রোনোম",
+  "id": "Metronom",
+  "vi": "Máy đếm nhịp",
+  "th": "เครื่องกำกับจังหวะ"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+function inRange(value, min, max, fallback) {
+  return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+}
+
+class TapTempo {
+  stamps = [];
+
+  tap(ms) {
+    const gap = ms - this.stamps.at(-1);
+    if (gap < 150) return;
+    if (gap > 3100) this.reset();
+    this.stamps.push(ms);
+    if (this.stamps.length > 6) this.stamps.shift();
+    if (this.stamps.length < 2) return;
+    const bpm = 60000 * (this.stamps.length - 1) / (ms - this.stamps[0]);
+    return Math.max(20, Math.min(300, Math.round(bpm)));
+  }
+
+  reset() { this.stamps = []; }
+}
+
+// Times are in seconds on the audio clock. The next deadline is anchored
+// to the previous beat, independent of the interval that fills the queue.
+class BeatClock {
+  constructor(bpm, beats, now) {
+    this.period = 60 / bpm;
+    this.beats = beats;
+    this.index = 0;
+    this.next = now;
+  }
+
+  setTempo(bpm, now) {
+    const remaining = Math.max(0, (this.next - now) / this.period);
+    this.period = 60 / bpm;
+    this.next = now + remaining * this.period;
+  }
+
+  take(now) {
+    if (this.next > now + 0.09) return;
+    if (this.next < now - 0.035) {
+      const missed = Math.ceil((now - 0.035 - this.next) / this.period);
+      this.index = (this.index + missed) % this.beats;
+      this.next += missed * this.period;
+      if (this.next > now + 0.09) return;
+    }
+    const event = { time:this.next, index:this.index };
+    this.next += this.period;
+    this.index = (this.index + 1) % this.beats;
+    return event;
+  }
+}
+
+// Convert the device's playback position to seconds on the rendering clock.
+// A valid timestamp already includes output latency. Never subtract it twice.
+function outputPosition(context, wallMs) {
+  const rendered = context.currentTime;
+  let stamp;
+  try { stamp = context.getOutputTimestamp?.(); } catch { /* use latency hints */ }
+  if (stamp?.contextTime > 0 && stamp.performanceTime > 0) {
+    const age = (wallMs - stamp.performanceTime) / 1000;
+    const position = stamp.contextTime + age;
+    if (age >= -1 && age <= 0.25 && position <= rendered + 0.01 && position >= rendered - 2) {
+      return Math.min(position, rendered);
+    }
+  }
+  const latency = value => Number.isFinite(value) && value > 0 && value < 2 ? value : 0;
+  return rendered - latency(context.baseLatency) - latency(context.outputLatency);
+}
+
+// Audio can be several beats ahead of the speaker. Frames consume their own
+// queue, skipping stale flashes after a long frame instead of replaying them.
+class BeatDisplay {
+  queue = [];
+
+  take(position) {
+    let latest;
+    while (this.queue.length && this.queue[0].time <= position) latest = this.queue.shift();
+    return latest;
+  }
+
+  cancel(beat) {
+    const index = this.queue.indexOf(beat);
+    if (index >= 0) this.queue.splice(index, 1);
+  }
+}
+
+function clickSound(context, time, accent) {
+  const tone = context.createOscillator();
+  const level = context.createGain();
+  const start = Math.max(context.currentTime, time);
+  tone.frequency.value = accent ? 1480 : 990;
+  level.gain.setValueAtTime(0, start);
+  level.gain.linearRampToValueAtTime(accent ? 0.52 : 0.38, start + 0.002);
+  level.gain.exponentialRampToValueAtTime(0.0001, start + 0.055);
+  tone.connect(level).connect(context.destination);
+  tone.start(start);
+  tone.stop(start + 0.06);
+  return tone;
+}
+
+if (typeof module !== 'undefined') module.exports = { TapTempo, BeatClock, clickSound, inRange, outputPosition, BeatDisplay };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'webTempo.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:webTempo:v009:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  document.documentElement.lang = code;
+  updateInstallName(code);
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  render();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webTempo:v009:' + storageKey, choice);
+    else localStorage.removeItem('archive:webTempo:v009:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const taps = new TapTempo();
+const play = el('play');
+const sound = el('sound');
+const pulse = el('pulse');
+const display = new BeatDisplay();
+const indicator = el('indicator');
+const adjustment = el('offset');
+let saved;
+try { saved = JSON.parse(localStorage.getItem('archive:webTempo:v009:' + 'webTempo.settings')); } catch {}
+let bpm = inRange(saved?.bpm, 20, 300, 120);
+let beats = inRange(saved?.beats, 1, 9, 4);
+let muted = saved?.muted === true;
+let t, context, clock, interval, frame, pending, message, timeout;
+let playing = false;
+let visualOnly = false;
+let lastFrame = 0;
+let beatTimer;
+let offset = inRange(saved?.offset, -50, 350, 0);
+let litUntil = 0;
+let attempt = 0;
+let wakeLock;
+async function keepScreenOn() {
+  if (!navigator.wakeLock) return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!playing || (wakeLock && !wakeLock.released)) await lock.release();
+    else wakeLock = lock;
+  } catch { /* The device can decline a wake lock. */ }
+}
+
+function save() {
+  try { localStorage.setItem('archive:webTempo:v009:' + 'webTempo.settings', JSON.stringify({ bpm, beats, muted, offset })); } catch {}
+}
+
+function notify(key, duration = 0) {
+  clearTimeout(timeout);
+  message = key;
+  el('notice').textContent = t[key] || '';
+  if (duration) timeout = setTimeout(() => notify(), duration);
+}
+
+function showOffset() {
+  adjustment.value = offset;
+  const text = (offset > 0 ? '+' : '') + offset + ' ms';
+  el('milliseconds').textContent = text;
+  adjustment.setAttribute('aria-valuetext', text);
+}
+adjustment.oninput = () => {
+  offset = adjustment.valueAsNumber;
+  showOffset();
+  save();
+};
+el('resetOffset').onclick = () => {
+  offset = 0;
+  showOffset();
+  save();
+};
+showOffset();
+
+// Seven segments in a 54 × 94 cell. Unlit segments remain faintly visible.
+const segments = [
+  'M6 4 10 0H44L48 4 42 10H12Z',
+  'M50 6 54 10V40L49 45 44 40V12Z',
+  'M49 49 54 54V84L50 88 44 82V54Z',
+  'M6 90 12 84H42L48 90 44 94H10Z',
+  'M5 49 10 54V82L4 88 0 84V54Z',
+  'M4 6 10 12V40L5 45 0 40V10Z',
+  'M7 47 12 42H42L47 47 42 52H12Z'
+];
+const masks = [63,6,91,79,102,109,125,7,127,111];
+function digits(id, value, width) {
+  const node = el(id);
+  const text = String(value).padStart(width);
+  if (node.dataset.value === text) return;
+  node.dataset.value = text;
+  node.replaceChildren();
+  [...text].forEach((char, pos) => {
+    segments.forEach((d, index) => {
+      const path = document.createElementNS(node.namespaceURI, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('transform', 'translate(' + pos * 62 + ')');
+      if (!(masks[char] & (1 << index))) path.setAttribute('opacity', '.055');
+      node.append(path);
+    });
+  });
+}
+
+function displayBeat(index, flash) {
+  for (const [i, block] of [...pulse.children].entries()) {
+    block.classList.toggle('active', i === index);
+  }
+  pulse.classList.toggle('flash', flash);
+  indicator.classList.toggle('flash', flash);
+}
+
+function render() {
+  digits('digits', bpm, 3);
+  digits('beats', beats, 1);
+  const value = bpm + ' BPM · ' + t.beat + ' ' + beats;
+  if (el('value').textContent !== value) el('value').textContent = value;
+  if (beats !== pulse.childElementCount) {
+    pulse.replaceChildren(...Array.from({length:beats}, () => document.createElement('i')));
+    displayBeat(playing ? -1 : 0, false);
+  }
+  el('beat').setAttribute('aria-label', t.beat + ' ' + beats);
+  el('down').setAttribute('aria-disabled', bpm === 20);
+  el('up').setAttribute('aria-disabled', bpm === 300);
+  play.classList.toggle('playing', playing);
+  play.querySelector('span').textContent = playing ? t.stop : t.start;
+  sound.classList.toggle('muted', muted || visualOnly);
+  sound.setAttribute('aria-label', muted || visualOnly ? t.unmute : t.mute);
+  el('notice').textContent = t[message] || '';
+}
+
+function now() { return visualOnly ? performance.now() / 1000 : context.currentTime; }
+
+function schedule() {
+  const time = now();
+  if (pending && pending.time > time) return;
+  pending = clock.take(time);
+  if (!pending) return;
+  if (!visualOnly) {
+    pending.time = Math.max(time, pending.time);
+    pending.tone = clickSound(context, pending.time, pending.index === 0 && beats > 1);
+  }
+  display.queue.push(pending);
+  updateDisplay(performance.now(), 0);
+}
+
+// Keep audio deadlines independent of the animation frame rate and speaker lag.
+function draw() {
+  const wall = performance.now();
+  const halfFrame = Math.min(10, (wall - lastFrame) / 2);
+  lastFrame = wall;
+  updateDisplay(wall, halfFrame);
+  if (litUntil && wall >= litUntil) clearFlash();
+  frame = requestAnimationFrame(draw);
+}
+
+// Aim for the closest frame. If a frame is late, the timer can still update
+// the DOM for the next paint. Both paths consume the same beat exactly once.
+function updateDisplay(wall, leadMs) {
+  if (!display.queue.length) return;
+  const position = visualOnly ? wall / 1000 : outputPosition(context, wall) - offset / 1000;
+  const beat = display.take(position + leadMs / 1000);
+  if (beat) {
+    cancelBeatTimer();
+    displayBeat(beat.index, true);
+    litUntil = wall + 100;
+  }
+  const next = display.queue[0];
+  if (next && beatTimer === undefined) {
+    const delay = (next.time - position) * 1000;
+    beatTimer = setTimeout(() => {
+      beatTimer = undefined;
+      updateDisplay(performance.now(), 0);
+    }, Math.max(4, delay));
+  }
+}
+
+function cancelBeatTimer() {
+  clearTimeout(beatTimer);
+  beatTimer = undefined;
+}
+
+function clearFlash() {
+  pulse.classList.remove('flash');
+  indicator.classList.remove('flash');
+  litUntil = 0;
+}
+
+function cancelQueue() {
+  clearInterval(interval);
+  cancelAnimationFrame(frame);
+  cancelBeatTimer();
+  pending?.tone?.stop();
+  pending = null;
+  display.queue.length = 0;
+  clearFlash();
+  clock = null;
+}
+
+function begin(silent) {
+  // Only a future, unrendered beat can be moved to the other clock.
+  const time = clock ? now() : 0;
+  const future = pending && pending.time > time ? pending : null;
+  const remaining = clock ? (future?.time ?? clock.next) - time : Math.max(0.04, -offset / 1000 + 0.01);
+  const nextIndex = future?.index ?? clock?.index ?? 0;
+  cancelQueue();
+  visualOnly = silent;
+  if (silent && !muted) notify('error');
+  clock = new BeatClock(bpm, beats, now() + remaining);
+  clock.index = nextIndex;
+  schedule();
+  interval = setInterval(schedule, 24);
+  lastFrame = performance.now();
+  frame = requestAnimationFrame(draw);
+  render();
+}
+
+// Let the playing state paint before starting the first bar. The audio clock
+// is read only after the frame arrives, even when the first paint is slow.
+// Switching an active clock between sound and silence must preserve phase.
+function startBar(silent) {
+  if (silent || clock) return begin(silent);
+  frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => begin(context.state !== 'running'));
+  });
+}
+
+async function start() {
+  const id = ++attempt;
+  if (!clock) cancelAnimationFrame(frame);
+  if (!playing) {
+    keepScreenOn();
+    displayBeat(-1, false);
+  }
+  playing = true;
+  render();
+  notify('warning', 5200);
+  if (muted) return startBar(true);
+  try {
+    context ||= new (window.AudioContext || window.webkitAudioContext)();
+    context.onstatechange = () => {
+      if (playing && clock && !visualOnly && context.state !== 'running') begin(true);
+    };
+    await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, 900))]);
+    if (id === attempt) startBar(context.state !== 'running');
+  } catch {
+    if (id === attempt) startBar(true);
+  }
+}
+
+function stop() {
+  attempt++;
+  playing = visualOnly = false;
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+  // Let the final short envelope finish before suspending audio.
+  setTimeout(() => {
+    if (!playing && context?.state === 'running') context.suspend().catch(() => {});
+  }, 80);
+  cancelQueue();
+  displayBeat(0, false);
+  notify();
+  render();
+}
+
+play.onclick = () => playing ? stop() : start();
+sound.onclick = () => {
+  muted = !(muted || visualOnly);
+  save();
+  if (playing) start();
+  else render();
+};
+el('beat').onclick = () => {
+  beats = beats % 9 + 1;
+  if (clock) {
+    display.queue.length = 0;
+    cancelBeatTimer();
+    clearFlash();
+    clock.beats = beats;
+    clock.index = 0;
+    if (pending && pending.time > now()) {
+      pending.tone?.stop();
+      clock.next = pending.time;
+      pending = null;
+      schedule();
+    }
+  }
+  save();
+  render();
+};
+
+function setTempo(value) {
+  const next = Math.max(20, Math.min(300, value));
+  if (next === bpm) return;
+  bpm = next;
+  if (clock) {
+    const time = now();
+    if (pending && pending.time > time && display.queue.includes(pending)) {
+      display.cancel(pending);
+      cancelBeatTimer();
+      pending.tone?.stop();
+      clock.next = pending.time;
+      clock.index = pending.index;
+      pending = null;
+    }
+    clock.setTempo(bpm, time);
+    schedule();
+  }
+  save();
+  render();
+}
+
+function step(delta) {
+  taps.reset();
+  setTempo(bpm + delta);
+}
+
+function tap() {
+  const result = taps.tap(performance.now());
+  if (result) setTempo(result);
+}
+
+// Start on contact. Keyboard and assistive clicks have no pointer count.
+function contact(button, action, repeat = false) {
+  let timer;
+  function release() {
+    clearTimeout(timer);
+    button.classList.remove('pressed');
+  }
+  button.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    button.classList.add('pressed');
+    action();
+    if (repeat) {
+      const hold = () => { action(); timer = setTimeout(hold, 68); };
+      timer = setTimeout(hold, 390);
+    }
+  };
+  button.onlostpointercapture = button.onpointerup = button.onpointercancel = release;
+  window.addEventListener('blur', release);
+  button.onclick = event => { if (!event.detail) action(); };
+}
+
+contact(el('tap'), tap);
+contact(el('up'), () => step(1), true);
+contact(el('down'), () => step(-1), true);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open || event.target === language) return;
+  if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(1);
+  else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(-1);
+  else if (event.key === ' ' && !event.target.matches('button:focus-visible')) {
+    if (!event.repeat) play.click();
+  } else if (event.key.toLowerCase() === 't') {
+    if (!event.repeat) tap();
+  } else return;
+  event.preventDefault();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+window.addEventListener('pagehide', stop);
+for (let i = 0; i < 11; i++) document.querySelector('.vents').append(document.createElement('i'));
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webTempo-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
