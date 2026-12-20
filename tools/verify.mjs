@@ -133,7 +133,7 @@ test('audio accents are higher, bounded and short', () => {
 });
 
 test('a cache update removes only old versions under this scope', async () => {
-  const scope = 'https://example.org/webTempo/';
+  const scope = 'https://example.org/tempo/';
   const prefix = 'webapp:' + scope + ':';
   const removed = [];
   const listeners = {};
@@ -150,7 +150,7 @@ test('a cache update removes only old versions under this scope', async () => {
 });
 
 test('all 19 public URLs match the language menu and sitemap', () => {
-  const base = 'https://peterkuo.github.io/webTempo/';
+  const base = 'https://peterkuo.github.io/tempo/';
   const html = read('index.html');
   const entries = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
   const expected = [['x-default', base], ...Object.keys(messages).map(code => [code, base+'?lang='+code])];
@@ -169,7 +169,7 @@ function website(url, online = true) {
     querySelector(selector) {
       if (selector === 'link[rel="canonical"]') return canonical;
       const lang = selector.match(/hreflang="([^"]+)"/)[1];
-      return {href: 'https://peterkuo.github.io/webTempo/' + (lang === 'x-default' ? '' : '?lang='+lang)};
+      return {href: 'https://peterkuo.github.io/tempo/' + (lang === 'x-default' ? '' : '?lang='+lang)};
     },
     createElement: tag => ({ tag, dataset: {} }),
     head: { appendChild: node => scripts.push(node) }
@@ -182,7 +182,7 @@ function website(url, online = true) {
 }
 
 test('GoatCounter counts only the webTempo page, without private parameters or button events', () => {
-  const base = 'https://peterkuo.github.io/webTempo/';
+  const base = 'https://peterkuo.github.io/tempo/';
   for (const page of ['', 'index.html']) {
     const {scripts, canonical} = website(base+page+'?lang=ja');
     assert.equal(canonical,base+'?lang=ja');
@@ -191,17 +191,17 @@ test('GoatCounter counts only the webTempo page, without private parameters or b
     assert.equal(scripts[0].src,'https://gc.zgo.at/count.js');
     assert.equal(scripts[0].dataset.goatcounter,'https://taione.goatcounter.com/count');
     assert.deepEqual(JSON.parse(scripts[0].dataset.goatcounterSettings),
-      {title:'webTempo',path:'/webTempo/',no_events:true,referrer:'https://example.org/music'});
+      {title:'tempo',path:'/tempo/',no_events:true,referrer:'https://example.org/music'});
   }
 });
 
 test('no counting on other projects, previews, offline copies or offline launches', () => {
-  for (const url of ['https://peterkuo.github.io/webTimer/','https://peterkuo.github.io/webTempo/other/',
-    'http://127.0.0.1:42571/', 'https://example.org/webTempo/', 'file:///webTempo/index.html',
-    'http://peterkuo.github.io/webTempo/','https://peterkuo.github.io/webTempo/offline.html']) {
+  for (const url of ['https://peterkuo.github.io/webTimer/','https://peterkuo.github.io/tempo/other/',
+    'http://127.0.0.1:42571/', 'https://example.org/tempo/', 'file:///tempo/index.html',
+    'http://peterkuo.github.io/tempo/','https://peterkuo.github.io/tempo/offline.html']) {
     assert.equal(website(url).scripts.length,0,url);
   }
-  const base = 'https://peterkuo.github.io/webTempo/';
+  const base = 'https://peterkuo.github.io/tempo/';
   for (const suffix of ['', ...Object.keys(messages).map(code => '?lang='+code)]) {
     assert.equal(website(base+suffix).scripts.length,1);
     assert.equal(website(base+suffix,false).scripts.length,0);

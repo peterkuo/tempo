@@ -78,3 +78,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - 待 iPhone、iPad Safari、Android 手機與平板 Chrome 實機檢查瀏覽器與主畫面模式、直橫向、安全區、觸控、靜音開關、聽感與輸出延遲、鎖屏及切換 App、離線冷啟動及新版快取升級。Mac 實體 ⌘S 與各語系母語校對尚待驗證。
 - 首次發布已確認目標與公開範圍。已設定英文 About、Website、README、canonical、雙向 hreflang、x-default 與 sitemap.xml。site.js 依有效的 lang 網址選擇 canonical，切回選單時恢復自動入口。
 - 先以 `git status -sb`、`git remote -v`、`git branch -vv` 查核。確認目的地且 main 乾淨後依共用流程用 `node tools/publish.mjs`。比較 HEAD 與 `git ls-remote origin refs/heads/main`，另等 Pages 部署，驗證正式站版本、節拍、語言及離線下載。
+
+## v011 · 直接更名
+
+- webTempo 移至 [tempo](https://peterkuo.github.io/tempo/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

@@ -69,13 +69,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 const publicQuery = !location.search ||
   Object.keys(messages).some(code => location.search === '?lang=' + code);
 if (location.origin === 'https://peterkuo.github.io' &&
-    ['/webTempo/', '/webTempo/index.html'].includes(location.pathname) &&
+    ['/tempo/', '/tempo/index.html'].includes(location.pathname) &&
     publicQuery && navigator.onLine !== false) {
   const script = document.createElement('script');
   script.async = true;
   script.dataset.goatcounter = 'https://taione.goatcounter.com/count';
   script.dataset.goatcounterSettings = JSON.stringify({
-    path: '/webTempo/', title: 'webTempo', no_events: true,
+    path: '/tempo/', title: 'tempo', no_events: true,
     referrer: (document.referrer || '').split(/[?#]/)[0]
   });
   script.src = 'https://gc.zgo.at/count.js';

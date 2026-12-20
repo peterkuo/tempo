@@ -1,6 +1,6 @@
-# webTempo
+# Metronome
 
-[Open webTempo](https://peterkuo.github.io/webTempo/) · [Standalone HTML](https://peterkuo.github.io/webTempo/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+[Open Metronome](https://peterkuo.github.io/tempo/) · [Standalone HTML](https://peterkuo.github.io/tempo/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
@@ -19,22 +19,22 @@ A pocket metronome for iPhone, iPad, Android phones and tablets, and desktop bro
 
 ## Home screen and offline use
 
-Open [webTempo](https://peterkuo.github.io/webTempo/) on your device.
+Open [tempo](https://peterkuo.github.io/tempo/) on your device.
 
 - **iPhone and iPad** — In Safari, tap Share → Add to Home Screen → Add.
 - **Android phones and tablets** — In Chrome, open ⋮ and select Install or Add to Home screen. Follow the prompts.
 
 Launch once online and let the files finish caching. Browser storage can be cleared by the device.
 
-For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `webTempo.html` in a browser with JavaScript enabled. All code, translations and the license are embedded. Download again for updates. Mobile file viewers may disable scripts.
+For an independent copy, focus the webpage and press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `tempo.html` in a browser with JavaScript enabled. All code, translations and the license are embedded. Download again for updates. Mobile file viewers may disable scripts.
 
 ## Preferences and privacy
 
 Tempo, beats per bar, mute, display timing and manual language choices stay in local storage where available. Playback never starts automatically. No account or microphone is required. The download contains no personal settings.
 
-The online site uses [GoatCounter](https://www.goatcounter.com/help/privacy) for page views under the fixed path `/webTempo/`. Public language links can include the language code. Other query strings, button presses, tempo and beat settings are excluded. Local previews, offline launches and the standalone file skip analytics. A Google Search Console verification tag is included in the website only.
+The online site uses [GoatCounter](https://www.goatcounter.com/help/privacy) for page views under the fixed path `/tempo/`. Public language links can include the language code. Other query strings, button presses, tempo and beat settings are excluded. Local previews, offline launches and the standalone file skip analytics. A Google Search Console verification tag is included in the website only.
 
-Choose from 18 languages. Automatic uses the primary browser language and falls back to English if unsupported. A link such as [Traditional Chinese](https://peterkuo.github.io/webTempo/?lang=zh-TW) overrides a saved preference for that visit.
+Choose from 18 languages. Automatic uses the primary browser language and falls back to English if unsupported. A link such as [Traditional Chinese](https://peterkuo.github.io/tempo/?lang=zh-TW) overrides a saved preference for that visit.
 
 ## Development
 
@@ -50,7 +50,7 @@ node tools/preview.mjs 42571
 
 Open [the local preview](http://127.0.0.1:42571/) on the computer running the server. Run `node tools/icons.mjs` when changing the icon artwork. Regenerate and commit `offline.html` after changes to the app, translations, styles, license or version. Pass a fresh port to preview changes without an older service worker cache.
 
-GitHub Pages serves the root of `main` in [peterkuo/webTempo](https://github.com/peterkuo/webTempo). Keep the [sitemap](https://peterkuo.github.io/webTempo/sitemap.xml) and language links in sync. For an authorized release, commit changes on `main` and run `node tools/publish.mjs`. The script derives the next version from the remote, rebuilds the HTML, tests, pushes and verifies the commit. Verify the Pages deployment, displayed version and downloaded copy separately.
+GitHub Pages serves the root of `main` in [peterkuo/tempo](https://github.com/peterkuo/tempo). Keep the [sitemap](https://peterkuo.github.io/tempo/sitemap.xml) and language links in sync. For an authorized release, commit changes on `main` and run `node tools/publish.mjs`. The script derives the next version from the remote, rebuilds the HTML, tests, pushes and verifies the commit. Verify the Pages deployment, displayed version and downloaded copy separately.
 
 ## Author and license
 
