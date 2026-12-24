@@ -36,7 +36,12 @@ test('one portable file with same version and full license', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps?.includes('TaiOne'), lang+' moreApps');
     assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang+' moreAppsLabel');
+    assert.ok(t.share?.trim() && t.shareCopied?.trim(), lang+' share');
+    assert.ok(t.guide.includes('\n\n') && /\*\*[^*]+\*\*/.test(t.guide), lang+' R034 guide');
+    assert.ok(/\*\*[^*]+\*\*/.test(t.warning), lang+' R034 warning');
   }
+  const pageHtml = read('index.html');
+  assert.ok(pageHtml.indexOf('id="share"') > pageHtml.indexOf('<dialog') && pageHtml.indexOf('id="share"') < pageHtml.indexOf('class="sync"'), 'R053 share at top of Help');
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
@@ -166,7 +171,7 @@ test('all 19 public URLs match the language menu and sitemap', () => {
   assert.ok(html.includes('rel="canonical" href="' + base + '"'));
   const links = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
   assert.deepEqual(links.map(match => match[1]), expected.map(entry => entry[1]));
-  assert.ok(!read('offline.html').includes(base));
+  assert.doesNotMatch(read('offline.html'), /rel="canonical"|hreflang=/);
 });
 
 function website(url, online = true) {

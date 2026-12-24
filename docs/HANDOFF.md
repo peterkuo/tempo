@@ -1,5 +1,15 @@
 # tempo 接手紀錄
 
+## v014 R053 分享、R034 說明排版與桌機版面修正（2026-12-25）
+
+- **已實作**：
+  - **R053 分享按鈕**：於「？」說明頁頂端（`.sync` 之前）新增 `#share`（觸控高 44 px），優先呼叫原生 `navigator.share`（取消不報錯），不支援時自動改用 `navigator.clipboard.writeText` 並顯示提示，剪貼簿受限時於 `#shareStatus` 顯示可選取網址；分享網址固定為 `https://peterkuo.github.io/tempo/`（手選語系時附 `?lang=<code>`，不含本機或私人參數）。
+  - **R034 使用說明排版**：以無 `innerHTML` 的安全 DOM 解析器 `renderRich()` 將 18 語系 `guide`（3 段）與 `warning`（重點加粗）分段呈現，同時於 `#notice` 狀態列自動去除 `**` 標記。
+  - **桌機 `740px` 跳變與喇叭孔對齊（`EF-20261220-D-webTempo`）**：將 `style.css` 桌機橫式條件由 `(min-aspect-ratio: 11/10) and (max-height:740px)` 改為 `(min-aspect-ratio: 6/5) and (min-width: 760px)`，限制 `--u` 上限 `4.6px` 並微調 `main` 下緣與 `.base`/`.vents` 比例，消除 `1280×740 → 741` 跳變（兩者均穩定維持 `888×418`，喇叭孔底距 `19px`）。
+- **驗證結果**：
+  - `node tools/offline.mjs` 重建離線單檔；`node --test tools/verify.mjs tools/history.test.mjs` **34 / 34 PASS**。
+  - Windows 無頭 Edge 159（暫存腳本已刪除）：`1280×740`、`1280×741`、`1280×800` 均穩定為 `888×418`（無跳變、喇叭孔在機身內）；`640×800`、`390×844`（`en`/`zh-TW`/`ar`）、`320×568`、`852×393`、`768×1024` 均無水平溢位且主按鍵可見；R053 `#share` 在 `.sync` 之上、高 `44px`；R034 顯示 3 段與粗體、無殘留 `**`；`file://` 開啟 `offline.html` 正常；0 筆 `console.error`／`pageerror`／失敗請求。註：無頭 Edge 內建 `navigator.share` 會以 `AbortError` 靜默取消（符合取消分享不報錯原則），實體手機分享選單與桌面複製備援仍待實機複核。
+
 ## v013 規範檢查與修補（2026-12-25）
 
 - **版本與交付**：依 `publishing.md` 編至 `v013` 並重建 `offline.html`，隨 `tools/publish.mjs` 封存 `v012` 並經 `publish-app.mjs tempo --publish` 推送與同步清單。已將兩項共通規範建議立案為提案 `R064`（回條 `#2736`，R042 選字覆寫）與 `R065`（回條 `#2737`，圖示型語言鈕寬度適用範圍）。

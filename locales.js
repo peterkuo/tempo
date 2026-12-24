@@ -891,3 +891,114 @@ for (const [code, labels] of Object.entries({
     "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
   }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share link",
+    "shareCopied": "Link copied.",
+    "guide": "Press **Start** to play. Hold **−** or **+** to change tempo faster (20–300 BPM).\n\nTap **Tap** in rhythm at least twice to set the speed.\n\nPress **Beat** to cycle 1–9 beats per bar (first beat is accented; choose **1** for an even pulse). Tap the **speaker** for visual-only beats.",
+    "warning": "**Keep the screen on.** Locking or switching apps stops playback. Check mute and volume."
+  },
+  "zh-TW": {
+    "share": "分享連結",
+    "shareCopied": "已複製連結。",
+    "guide": "按 **開始** 起拍。按住 **−** 或 **+** 可快速調整速度（20–300 BPM）。\n\n跟著音樂按 **點拍** 至少兩次，即可自動設定速度。\n\n按 **拍數** 循環切換每小節 1–9 拍（第一拍音較高，選 **1** 拍則每拍同音）。按 **喇叭** 可切為無聲看拍。",
+    "warning": "**請保持亮屏。** 鎖屏或切換 App 會停拍。若聽不到聲音，請檢查靜音與音量。"
+  },
+  "zh-CN": {
+    "share": "分享链接",
+    "shareCopied": "已复制链接。",
+    "guide": "按 **开始** 起拍。按住 **−** 或 **+** 可快速调整速度（20–300 BPM）。\n\n跟着音乐按 **点拍** 至少两次即可自动设定速度。\n\n按 **拍数** 循环切换每小节 1–9 拍（第一拍音较高，选 **1** 拍则每拍同音）。按 **喇叭** 可切换为无声看拍。",
+    "warning": "**请保持亮屏。** 锁屏或切换应用会停拍。若听不到声音，请检查静音和音量。"
+  },
+  "ja": {
+    "share": "リンクを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "guide": "**開始** で再生します。**−** または **+** を長押しするとテンポを速く変更できます（20–300 BPM）。\n\nリズムに合わせて **タップ** を2回以上押すとテンポを設定できます。\n\n**拍子** で1〜9拍を切替（1拍目は強拍、**1** で均等）。**スピーカー** で無音の視覚モードに切り替えられます。",
+    "warning": "**画面をオンのままにしてください。** ロックやアプリ切替で停止します。消音と音量を確認してください。"
+  },
+  "ko": {
+    "share": "링크 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "guide": "**시작**을 눌러 재생하세요. **−** 또는 **+**를 길게 누르면 템포(20–300 BPM)가 빠르게 바뀝니다.\n\n리듬에 맞춰 **탭**을 두 번 이상 누르면 속도가 설정됩니다.\n\n**박자**로 1–9박을 순환합니다(첫 박 강세, **1**은 균일). **스피커**로 무음 시각 박자로 전환합니다.",
+    "warning": "**화면을 켜 두세요.** 화면 잠금이나 앱 전환 시 재생이 멈춥니다. 무음과 음량을 확인하세요."
+  },
+  "es": {
+    "share": "Compartir enlace",
+    "shareCopied": "Enlace copiado.",
+    "guide": "Pulsa **Iniciar** para comenzar. Mantén **−** o **+** para cambiar el tempo más rápido (20–300 BPM).\n\nPulsa **Marcar** al ritmo al menos dos veces para fijar la velocidad.\n\n**Compás** alterna entre 1 y 9 pulsos (el primero es más agudo; elige **1** para pulso uniforme). El **altavoz** cambia a modo visual.",
+    "warning": "**Mantén la pantalla encendida.** Bloquear o cambiar de app detiene el ritmo. Revisa el silencio y el volumen."
+  },
+  "pt": {
+    "share": "Compartilhar link",
+    "shareCopied": "Link copiado.",
+    "guide": "Pressione **Iniciar** para tocar. Segure **−** ou **+** para mudar o andamento mais rápido (20–300 BPM).\n\nToque em **Marcar** no ritmo ao menos duas vezes para definir a velocidade.\n\n**Compasso** alterna de 1 a 9 tempos (o primeiro é acentuado; escolha **1** para pulso igual). O **alto-falante** muda para o modo visual.",
+    "warning": "**Mantenha a tela acesa.** Bloquear ou trocar de app interrompe o som. Verifique o mudo e o volume."
+  },
+  "fr": {
+    "share": "Partager le lien",
+    "shareCopied": "Lien copié.",
+    "guide": "Appuyez sur **Démarrer** pour lancer. Maintenez **−** ou **+** pour régler le tempo plus vite (20–300 BPM).\n\nAppuyez sur **Tempo** en rythme au moins deux fois pour fixer la vitesse.\n\n**Mesure** fait défiler 1 à 9 temps (premier temps accentué ; **1** pour une pulsation égale). Le **haut-parleur** passe en mode visuel.",
+    "warning": "**Gardez l’écran allumé.** Verrouiller ou changer d’appli arrête le son. Vérifiez le mode silencieux et le volume."
+  },
+  "de": {
+    "share": "Link teilen",
+    "shareCopied": "Link kopiert.",
+    "guide": "Tippe auf **Start**, um zu beginnen. Halte **−** oder **+** gedrückt, um das Tempo schneller zu ändern (20–300 BPM).\n\nTippe mindestens zweimal im Takt auf **Tippen**, um das Tempo zu setzen.\n\n**Takt** wechselt zwischen 1–9 Schlägen (erster Schlag betont; **1** für gleichmäßigen Puls). Der **Lautsprecher** schaltet auf stummen Takt.",
+    "warning": "**Bildschirm eingeschaltet lassen.** Sperren oder App-Wechsel stoppt die Wiedergabe. Stummschaltung und Lautstärke prüfen."
+  },
+  "it": {
+    "share": "Condividi link",
+    "shareCopied": "Link copiato.",
+    "guide": "Premi **Avvia** per iniziare. Tieni premuto **−** o **+** per cambiare il tempo più velocemente (20–300 BPM).\n\nTocca **Ritmo** a tempo almeno due volte per impostare la velocità.\n\n**Battuta** cicla da 1 a 9 battiti (il primo è accentato; **1** per battito uniforme). L’**altoparlante** passa alla modalità visiva.",
+    "warning": "**Tieni lo schermo acceso.** Bloccare o cambiare app ferma il suono. Controlla silenzioso e volume."
+  },
+  "ru": {
+    "share": "Поделиться ссылкой",
+    "shareCopied": "Ссылка скопирована.",
+    "guide": "Нажмите **Старт** для запуска. Удерживайте **−** или **+** для быстрого изменения темпа (20–300 BPM).\n\nНажмите **Темп** в ритм не менее двух раз, чтобы задать скорость.\n\n**Доли** переключают 1–9 долей в такте (первая выше; **1** — ровный пульс). **Динамик** включает беззвучный визуальный режим.",
+    "warning": "**Не выключайте экран.** Блокировка или смена приложения остановит звук. Проверьте беззвучный режим и громкость."
+  },
+  "tr": {
+    "share": "Bağlantıyı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "guide": "Başlatmak için **Başlat**’a basın. Tempoyu hızlı değiştirmek için **−** veya **+** tuşunu basılı tutun (20–300 BPM).\n\nHızı belirlemek için ritme uygun olarak **Vur**’a en az iki kez basın.\n\n**Vuruş** 1–9 arası geçiş yapar (ilk vuruş vurgulu; eşit ritim için **1**). **Hoparlör** sessiz görsel moda geçer.",
+    "warning": "**Ekranı açık tutun.** Ekranı kilitlemek veya uygulama değiştirmek sesi durdurur. Sessiz modu ve sesi kontrol edin."
+  },
+  "ar": {
+    "share": "مشاركة الرابط",
+    "shareCopied": "تم نسخ الرابط.",
+    "guide": "اضغط **ابدأ** للتشغيل. اضغط مطولًا على **−** أو **+** لتغيير السرعة بسرعة (20–300 BPM).\n\nانقر **نقر** على الإيقاع مرتين على الأقل لضبط السرعة.\n\nيبدّل **النبضات** بين 1 و9 نبضات (الأولى أعلى صوتًا؛ اختر **1** لإيقاع متساوٍ). ينقل **مكبّر الصوت** إلى الوضع المرئي.",
+    "warning": "**أبقِ الشاشة مضاءة.** قفل الشاشة أو تبديل التطبيقات يوقف التشغيل. تحقق من كتم الصوت ومستواه."
+  },
+  "hi": {
+    "share": "लिंक साझा करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "guide": "चलाने के लिए **शुरू** दबाएँ। गति तेज़ी से बदलने के लिए **−** या **+** दबाए रखें (20–300 BPM)।\n\nगति तय करने के लिए ताल में कम से कम दो बार **टैप** करें।\n\n**ताल** 1–9 बीट बदलता है (पहली बीट ऊँची; समान ताल के लिए **1** चुनें)। **स्पीकर** से मूक दृश्य बीट चालू करें।",
+    "warning": "**स्क्रीन चालू रखें।** लॉक करने या ऐप बदलने से आवाज़ रुक जाती है। म्यूट और वॉल्यूम जाँचें।"
+  },
+  "bn": {
+    "share": "লিংক শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "guide": "চালু করতে **শুরু** চাপুন। দ্রুত গতি বদলাতে **−** বা **+** চেপে ধরুন (20–300 BPM)।\n\nগতি নির্ধারণ করতে তালে অন্তত দুবার **ট্যাপ** করুন।\n\n**তাল** ১–৯ বিট বদলায় (প্রথম বিট জোরালো; সমান তালের জন্য **1** বেছে নিন)। **স্পিকার** চাপলে নিঃশব্দ দৃশ্যমান বিট চলে।",
+    "warning": "**স্ক্রিন চালু রাখুন।** লক করলে বা অ্যাপ বদলালে শব্দ বন্ধ হবে। মিউট ও ভলিউম পরীক্ষা করুন।"
+  },
+  "id": {
+    "share": "Bagikan tautan",
+    "shareCopied": "Tautan disalin.",
+    "guide": "Tekan **Mulai** untuk memutar. Tahan **−** atau **+** untuk mengubah tempo lebih cepat (20–300 BPM).\n\nKetuk **Ketuk** mengikuti irama minimal dua kali untuk mengatur kecepatan.\n\n**Ketukan** mengganti 1–9 ketukan per birama (ketukan pertama lebih tinggi; pilih **1** untuk ketukan rata). **Speaker** beralih ke mode visual.",
+    "warning": "**Biarkan layar menyala.** Mengunci layar atau berpindah aplikasi menghentikan suara. Periksa mode senyap dan volume."
+  },
+  "vi": {
+    "share": "Chia sẻ liên kết",
+    "shareCopied": "Đã sao chép liên kết.",
+    "guide": "Nhấn **Bắt đầu** để chạy. Giữ **−** hoặc **+** để đổi nhịp nhanh hơn (20–300 BPM).\n\nNhấn **Gõ** theo nhạc ít nhất hai lần để đặt tốc độ.\n\n**Phách** chuyển từ 1–9 phách mỗi ô nhịp (phách đầu cao hơn; chọn **1** để đều nhau). Nhấn **loa** để dùng nhịp im lặng.",
+    "warning": "**Giữ màn hình sáng.** Khóa màn hình hoặc chuyển ứng dụng sẽ dừng nhịp. Kiểm tra chế độ im lặng và âm lượng."
+  },
+  "th": {
+    "share": "แชร์ลิงก์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "guide": "กด **เริ่ม** เพื่อเล่น กด **−** หรือ **+** ค้างไว้เพื่อปรับความเร็วเร็วขึ้น (20–300 BPM)\n\nแตะ **เคาะ** ตามจังหวะอย่างน้อยสองครั้งเพื่อตั้งความเร็ว\n\nกด **จังหวะ** เพื่อสลับ 1–9 จังหวะต่อห้อง (จังหวะแรกเสียงสูงกว่า เลือก **1** เพื่อเสียงเท่ากัน) แตะ **ลำโพง** เพื่อดูจังหวะแบบปิดเสียง",
+    "warning": "**เปิดหน้าจอค้างไว้** การล็อกหน้าจอหรือสลับแอปจะหยุดเสียง โปรดตรวจสอบโหมดปิดเสียงและระดับเสียง"
+  }
+})) Object.assign(messages[code], labels);

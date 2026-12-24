@@ -10,6 +10,25 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function renderRich(container, text) {
+  container.replaceChildren();
+  for (const para of String(text || '').split(/\n{2,}/)) {
+    const p = document.createElement('p');
+    const parts = para.split(/\*\*([^*]+)\*\*/g);
+    parts.forEach((part, index) => {
+      if (!part) return;
+      if (index % 2 === 1) {
+        const strong = document.createElement('strong');
+        strong.textContent = part;
+        p.append(strong);
+      } else {
+        p.append(part);
+      }
+    });
+    container.append(p);
+  }
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
@@ -21,6 +40,8 @@ function translate() {
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
+  if (el('shareStatus')) el('shareStatus').textContent = '';
   render();
 }
 language.onchange = () => {
@@ -37,7 +58,34 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+el('help').onclick = () => {
+  if (el('shareStatus')) el('shareStatus').textContent = '';
+  dialog.showModal();
+};
+const publicURL = 'https://peterkuo.github.io/tempo/';
+let shareTimer;
+if (el('share')) {
+  el('share').onclick = async () => {
+    const status = el('shareStatus');
+    const url = choice ? publicURL + '?lang=' + choice : publicURL;
+    clearTimeout(shareTimer);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = t.shareCopied;
+      shareTimer = setTimeout(() => { status.textContent = ''; }, 3000);
+    } catch {
+      status.textContent = url;
+    }
+  };
+}
 
 const taps = new TapTempo();
 const play = el('play');
@@ -76,7 +124,7 @@ function save() {
 function notify(key, duration = 0) {
   clearTimeout(timeout);
   message = key;
-  el('notice').textContent = t[key] || '';
+  el('notice').textContent = (t[key] || '').replaceAll('**', '');
   if (duration) timeout = setTimeout(() => notify(), duration);
 }
 
@@ -150,7 +198,7 @@ function render() {
   play.querySelector('span').textContent = playing ? t.stop : t.start;
   sound.classList.toggle('muted', muted || visualOnly);
   sound.setAttribute('aria-label', muted || visualOnly ? t.unmute : t.mute);
-  el('notice').textContent = t[message] || '';
+  el('notice').textContent = (t[message] || '').replaceAll('**', '');
 }
 
 function now() { return visualOnly ? performance.now() / 1000 : context.currentTime; }
