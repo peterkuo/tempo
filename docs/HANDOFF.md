@@ -1,4 +1,23 @@
-# webTempo 接手紀錄
+# tempo 接手紀錄
+
+## v013 規範檢查與修補（2026-12-25）
+
+- **版本與交付**：依 `publishing.md` 編至 `v013` 並重建 `offline.html`，隨 `tools/publish.mjs` 封存 `v012` 並經 `publish-app.mjs tempo --publish` 推送與同步清單。已將兩項共通規範建議立案為提案 `R064`（回條 `#2736`，R042 選字覆寫）與 `R065`（回條 `#2737`，圖示型語言鈕寬度適用範圍）。
+- **已自動修補**：
+  - 建立 [KNOWLEDGE.md](KNOWLEDGE.md)（三層位階，整理既有原則、決策、踩坑與待討論項）。
+  - 補齊 **R042**：頁首版號旁加入純文字 `by TaiOne`（`.release` 設 `dir="ltr"` 與 `user-select: text; -webkit-user-select: text`，維持不可點擊與無鍵盤停駐點；`#version` 仍僅存 `v013`）；「？」說明底部加入 `<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">`（觸控高度 ≥ 44 px），並於 `locales.js` 補齊 18 語系 `moreApps` 與 `moreAppsLabel`（保留 `TaiOne` 拼寫與另開分頁說明）。
+  - 配合 R042 離線單檔保留單一清單連結，`tools/history.mjs` `fixedHTML()` 與 `tools/verify.mjs` 僅精準白名單該單一 `moreApps` 連結（單次匹配、無 `/g`），其餘外部 `href`/`src` 維持阻擋；同步補齊 `tools/history.test.mjs` 防護斷言。
+  - 修正 `index.html` 靜態 `<title>` 重複字樣（`Metronome · Metronome` → `Metronome`）及 `<meta name="description">` 舊名（`webTempo` → `Metronome`）。保留 `webTempo.language`、`webTempo.settings` 與 `archive:webTempo:` 儲存鍵以相容既有資料。
+- **驗證結果**：
+  - `node --check` 全部根目錄 `.js` 與 `offline.html` 內嵌腳本通過；無重複 `id`、無根路徑、無未預期 CDN；`preview.mjs` 放行清單完整。
+  - `node --test tools/verify.mjs tools/history.test.mjs`：34 / 34 通過。
+  - Windows 無頭 Edge 159（`playwright` 暫存驗證腳本，測後已刪除）：`1280×800`、`390×844`（`en`/`zh-TW`/`ar`）、`320×568`、`852×393`、`568×320`、`768×1024`、`1024×768` 均無水平溢位、無頁首重疊或換行且主按鍵可見；`file://` 開啟 `offline.html` 正常；0 筆 `console.error`、`pageerror` 與失敗請求；核心流程（調速、點拍、拍數循環、靜音、啟停、微調滑桿、歷史版本展開、重整 `localStorage` 還原與異常值回退）及 R042 選字／屬性通過。
+  - 觀察（未改動）：`1280×740` 機身 `1129×530`，`1280×741` 跳為 `427×676`（複現舊稽核 `EF-20261220-D-webTempo`）。
+  - 實機仍待測：iPhone／iPad Safari、Android 手機／平板 Chrome 主畫面與瀏覽器模式、實際聽感延遲、鎖屏行為與 18 語系母語校對（含新增 `moreApps`／`moreAppsLabel`）。
+- **留待討論（本輪未改動）**：
+  - **R053 分享按鈕**：`tempo` 為純個人即時工具，依二分原則建議將分享按鈕置於「？」說明頁頂端顯眼處，不增加主畫面按鍵。
+  - **舊稽核 `EF-20261220-D-webTempo`**：是否調整 `style.css` `max-height: 740px` 斷點與部分布局喇叭孔位置。
+  - **R034 分段與粗體微調**、以及頂列 `#language` 為圖示覆蓋式選單（刻意未改為 ≥ `112px` 文字下拉框）之例外確認。
 
 ## v010 更新說明（R030）
 

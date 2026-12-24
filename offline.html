@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#eeece6">
-  <meta name="description" content="webTempo — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
-  <title>Metronome · Metronome</title>
+  <meta name="description" content="Metronome — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
+  <title>Metronome</title>
   <meta name="apple-mobile-web-app-title" content="Metronome">
   <meta name="application-name" content="Metronome">
   <meta name="robots" content="noindex">
@@ -63,7 +63,8 @@ main {
 header { display:flex; align-items:center; margin:var(--extra) calc(-2.2 * var(--u)) calc(3 * var(--u) + var(--extra)) 0; color:#214c49 }
 h1 { display:flex; align-items:center; gap:calc(1 * var(--u)); margin:0; font-size:calc(5.45 * var(--u)); letter-spacing:-.055em; font-weight:800 }
 h1 svg { width:1.17em; stroke-width:2.7 }
-#version { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#38655f }
+.release { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#2c5550; white-space:nowrap; user-select:text; -webkit-user-select:text }
+.byline { font-weight:500; color:#38655f }
 .tool {
   position:relative; display:grid; place-items:center;
   width:max(40px,calc(11 * var(--u))); height:max(44px,calc(11 * var(--u)));
@@ -175,7 +176,9 @@ a { color:#126557 }
 #offline { display:block; padding:12px; background:#dff3eb; border-radius:12px; margin-bottom:1em; font-weight:600 }
 small { white-space:nowrap }
 h3 + p { margin-top:.25em }
-footer { font-size:.9em; border-top:1px solid #ccc }
+footer { font-size:.9em; border-top:1px solid #ccc; display:flex; flex-direction:column; align-items:flex-start; gap:2px }
+footer details { width:100% }
+footer a { display:inline-flex; align-items:center; min-height:44px }
 pre { white-space:pre-wrap }
 summary { cursor:pointer }
 @media (orientation:portrait) {
@@ -344,7 +347,7 @@ summary { cursor:pointer }
           <h1><svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M3 28 10 4h7l2 7m4 8 3 9H3m10-5L28 3m-6 3 5 4M7 23h16"/>
           </svg>Metronome</h1>
-          <small id="version"></small>
+          <small class="release" dir="ltr"><span id="version"></span> <span class="byline">by TaiOne</span></small>
           <label class="tool">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/>
@@ -456,10 +459,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" dir="auto">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1280,6 +1284,81 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）"
+  },
+  "zh-CN": {
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）"
+  },
+  "ja": {
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開きます）"
+  },
+  "ko": {
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+  },
+  "es": {
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)"
+  },
+  "fr": {
+    "moreApps": "Autres applis de TaiOne ↗",
+    "moreAppsLabel": "Autres applis de TaiOne (s’ouvre dans un nouvel onglet)"
+  },
+  "de": {
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)"
+  },
+  "it": {
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "moreApps": "TaiOne tarafından diğer uygulamalar ↗",
+    "moreAppsLabel": "TaiOne tarafından diğer uygulamalar (yeni sekmede açılır)"
+  },
+  "ar": {
+    "moreApps": "تطبيقات أخرى من TaiOne ↗",
+    "moreAppsLabel": "تطبيقات أخرى من TaiOne (تُفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)"
+  },
+  "vi": {
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong thẻ mới)"
+  },
+  "th": {
+    "moreApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1443,6 +1522,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   render();
 }

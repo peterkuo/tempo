@@ -28,7 +28,15 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const moreApps = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps" dir="auto">[^<]*<\/a>/;
+  assert.match(html, moreApps);
+  assert.match(read('index.html'), /<small class="release" dir="ltr"><span id="version"><\/span> <span class="byline">by TaiOne<\/span><\/small>/);
+  assert.match(read('index.html'), moreApps);
+  assert.doesNotMatch(html.replace(moreApps, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang+' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang+' moreAppsLabel');
+  }
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });

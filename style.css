@@ -50,7 +50,8 @@ main {
 header { display:flex; align-items:center; margin:var(--extra) calc(-2.2 * var(--u)) calc(3 * var(--u) + var(--extra)) 0; color:#214c49 }
 h1 { display:flex; align-items:center; gap:calc(1 * var(--u)); margin:0; font-size:calc(5.45 * var(--u)); letter-spacing:-.055em; font-weight:800 }
 h1 svg { width:1.17em; stroke-width:2.7 }
-#version { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#38655f }
+.release { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#2c5550; white-space:nowrap; user-select:text; -webkit-user-select:text }
+.byline { font-weight:500; color:#38655f }
 .tool {
   position:relative; display:grid; place-items:center;
   width:max(40px,calc(11 * var(--u))); height:max(44px,calc(11 * var(--u)));
@@ -162,7 +163,9 @@ a { color:#126557 }
 #offline { display:block; padding:12px; background:#dff3eb; border-radius:12px; margin-bottom:1em; font-weight:600 }
 small { white-space:nowrap }
 h3 + p { margin-top:.25em }
-footer { font-size:.9em; border-top:1px solid #ccc }
+footer { font-size:.9em; border-top:1px solid #ccc; display:flex; flex-direction:column; align-items:flex-start; gap:2px }
+footer details { width:100% }
+footer a { display:inline-flex; align-items:center; min-height:44px }
 pre { white-space:pre-wrap }
 summary { cursor:pointer }
 @media (orientation:portrait) {
