@@ -1002,3 +1002,24 @@ for (const [code, labels] of Object.entries({
     "warning": "**เปิดหน้าจอค้างไว้** การล็อกหน้าจอหรือสลับแอปจะหยุดเสียง โปรดตรวจสอบโหมดปิดเสียงและระดับเสียง"
   }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "crashTitle": "Something went wrong.", "resetSettings": "Reset settings", "reloadPage": "Reload" },
+  "zh-TW": { "crashTitle": "發生非預期錯誤。", "resetSettings": "重設設定", "reloadPage": "重新載入" },
+  "zh-CN": { "crashTitle": "发生意外错误。", "resetSettings": "重置设置", "reloadPage": "重新加载" },
+  "ja": { "crashTitle": "予期しないエラーが発生しました。", "resetSettings": "設定をリセット", "reloadPage": "再読み込み" },
+  "ko": { "crashTitle": "예기치 않은 오류가 발생했습니다.", "resetSettings": "설정 초기화", "reloadPage": "새로고침" },
+  "es": { "crashTitle": "Algo salió mal.", "resetSettings": "Restablecer ajustes", "reloadPage": "Recargar" },
+  "pt": { "crashTitle": "Algo deu errado.", "resetSettings": "Redefinir ajustes", "reloadPage": "Recarregar" },
+  "fr": { "crashTitle": "Une erreur est survenue.", "resetSettings": "Réinitialiser", "reloadPage": "Recharger" },
+  "de": { "crashTitle": "Ein Fehler ist aufgetreten.", "resetSettings": "Zurücksetzen", "reloadPage": "Neu laden" },
+  "it": { "crashTitle": "Si è verificato un errore.", "resetSettings": "Ripristina", "reloadPage": "Ricarica" },
+  "ru": { "crashTitle": "Произошла ошибка.", "resetSettings": "Сбросить настройки", "reloadPage": "Перезагрузить" },
+  "tr": { "crashTitle": "Bir hata oluştu.", "resetSettings": "Ayarları sıfırla", "reloadPage": "Yeniden yükle" },
+  "ar": { "crashTitle": "حدث خطأ غير متوقع.", "resetSettings": "إعادة ضبط الإعدادات", "reloadPage": "إعادة التحميل" },
+  "hi": { "crashTitle": "कुछ गलत हो गया।", "resetSettings": "सेटिंग्स रीसेट करें", "reloadPage": "फिर से लोड करें" },
+  "bn": { "crashTitle": "একটি ত্রুটি ঘটেছে।", "resetSettings": "সেটিংস রিসেট করুন", "reloadPage": "রিলোড করুন" },
+  "id": { "crashTitle": "Terjadi kesalahan.", "resetSettings": "Reset pengaturan", "reloadPage": "Muat ulang" },
+  "vi": { "crashTitle": "Đã xảy ra lỗi.", "resetSettings": "Đặt lại cài đặt", "reloadPage": "Tải lại" },
+  "th": { "crashTitle": "เกิดข้อผิดพลาด", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadPage": "โหลดใหม่" }
+})) Object.assign(messages[code], labels);

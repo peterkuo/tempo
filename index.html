@@ -6,10 +6,15 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#eeece6">
   <meta name="description" content="Metronome — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Metronome">
+  <meta property="og:description" content="Metronome — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
   <title>Metronome</title>
   <meta name="apple-mobile-web-app-title" content="Metronome">
   <meta name="application-name" content="Metronome">
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/tempo/">
+  <meta property="og:image" content="https://peterkuo.github.io/tempo/icons/app-512.png">
   <meta name="google-site-verification" content="sS6SFQzbdphaP0U0rp6P0CCp102t5rl9diOV5Gc1uXQ" />
   <link rel="canonical" href="https://peterkuo.github.io/tempo/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/tempo/">
@@ -177,5 +182,12 @@
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" dir="auto">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <aside id="crashBar" role="alert" hidden>
+    <p id="crashTitle" data-text="crashTitle" dir="auto">Something went wrong.</p>
+    <div class="crash-actions">
+      <button id="resetSettings" type="button" data-text="resetSettings" dir="auto">Reset settings</button>
+      <button id="reloadPage" type="button" data-text="reloadPage" dir="auto">Reload</button>
+    </div>
+  </aside>
 </body>
 </html>

@@ -1,5 +1,17 @@
 # tempo 接手紀錄
 
+## v015 R2 規範升級、UI 打磨與 CI（2026-12-25）
+
+- **已實作**：
+  - **四層知識庫**：將 [KNOWLEDGE.md](KNOWLEDGE.md) 升級為 `webapp-kit` `d6540e5` 四層結構（保留既有憲法與決策、補上給人看的技術真相與願景，精簡 ≤ 150 行）。
+  - **穩健性底線**：`webTempo.settings` 讀寫封裝 `readSettings()`／`save()`，寫入 `schemaVersion: 1` 並安全兼容舊格式與損毀 JSON（維持僅用 `localStorage.getItem/setItem/removeItem` 以符合封存隔離）；新增全域 `error`/`unhandledrejection` 逃生出口 `#crashBar`（含 18 語系「重設設定／重新載入」自救按鈕，忽略良性 `AbortError`/`NotAllowedError`）；`adjustment.oninput` 加上 `inRange` 防護。
+  - **系列一致性與 UI 打磨**：補齊 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、`@media (prefers-reduced-motion: reduce)`、Open Graph（`og:type`/`og:title`/`og:description`；`og:url`/`og:image` 僅留網站端 `<!-- web:head -->` 不進離線檔）；桌機 `.tool` 觸控寬度補至 `44px`；調深 `.release`/`.byline`/`.legend` 達 WCAG AA 對比；新增細緻按鍵／懸停微互動、`#offline` 快捷鍵膠囊樣式與彈窗邊界外點擊關閉；R053 `#shareStatus` 改為 `<dialog>` 頂層浮動 Toast（零版面位移、1.8 秒自動淡出，剪貼簿失敗才切 `.fallback` 顯示可選取網址）；新增 `?` 快捷鍵開說明。
+  - **GitHub Actions CI**：新增 `.github/workflows/verify.yml`（`node --check *.js`、`node --test tools/verify.mjs` 與公開站 `main` 推送後 Pages 健康檢查）。
+- **驗證結果**：
+  - `node tools/offline.mjs`、`node --check *.js` 與 `node --test tools/verify.mjs`（含新增 R2 斷言與 `history.test.mjs`）全數通過。
+  - Windows 無頭 Edge 煙霧測試涵蓋桌面 `1280×800`、`1280×740`/`741`、手機 `390×844`（`en`/`zh-TW`/`ar`）、`320×568`、`568×320`、`offline.html` `file://`、核心節拍操作、R053 分享（含剪貼簿複製 1.8s Toast 與無位移確認）、`?`/`Esc` 快捷鍵、損毀 JSON 降級、`schemaVersion: 1` 還原與逃生列觸發。
+  - 待發布後由協調者統一批次同步 `webApps` 公開清單（本輪未動 `webApps`）。
+
 ## v014 R053 分享、R034 說明排版與桌機版面修正（2026-12-25）
 
 - **已實作**：

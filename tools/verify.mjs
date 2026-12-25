@@ -469,3 +469,29 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
   assert.deepEqual(state,{manual:1,browser:3});
 });
+
+test('R2 baseline: design tokens, reduced-motion, OG tags, error escape hatch and schemaVersion', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:44px']) {
+    assert.ok(css.includes(token), 'Missing token ' + token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(html, /<meta property="og:type" content="website">/);
+  assert.match(html, /<meta property="og:title" content="Metronome">/);
+  assert.match(html, /<meta property="og:description" content="[^"]+">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/peterkuo\.github\.io\/tempo\/">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/peterkuo\.github\.io\/tempo\/icons\/app-512\.png">/);
+  assert.match(html, /id="crashBar"[^>]*hidden/);
+  assert.match(app, /window\.addEventListener\('error'/);
+  assert.match(app, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(app, /SETTINGS_SCHEMA\s*=\s*1/);
+  assert.match(app, /schemaVersion:\s*SETTINGS_SCHEMA/);
+  assert.match(app, /event\.key\s*===\s*'\?'/);
+  assert.match(app, /1800\);/);
+  // Ensure offline build omits hosted og:url/og:image while retaining basic OG meta
+  const off = read('offline.html');
+  assert.match(off, /property="og:type"/);
+  assert.doesNotMatch(off, /property="og:url"|property="og:image"/);
+});

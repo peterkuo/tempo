@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#eeece6">
   <meta name="description" content="Metronome — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Metronome">
+  <meta property="og:description" content="Metronome — a pocket metronome with tap tempo, adjustable accents and visual beats for phones, tablets and desktops.">
   <title>Metronome</title>
   <meta name="apple-mobile-web-app-title" content="Metronome">
   <meta name="application-name" content="Metronome">
@@ -20,7 +23,14 @@
 }
 * { box-sizing:border-box }
 :root {
-  color:#223e3d;
+  --bg:#eeece6;
+  --surface:#fcfbf6;
+  --ink:#223e3d;
+  --accent:#17685b;
+  --line:#d5dcd2;
+  --radius:12px;
+  --tap-min:44px;
+  color:var(--ink);
   font-family:Arial,"Helvetica Neue",system-ui,sans-serif;
   --width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
   --height:calc(100dvh - 28px - var(--clear-top) - env(safe-area-inset-bottom));
@@ -34,7 +44,7 @@ body {
   min-height:100vh;
   min-height:100dvh;
   padding:calc(10px + var(--clear-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-  background:linear-gradient(125deg,#f7f6f2,#eeece6 54%,#e5e3dc);
+  background:linear-gradient(125deg,#f7f6f2,var(--bg) 54%,#e5e3dc);
 }
 button, select { cursor:pointer; font:inherit; color:inherit; border:0; padding:0; background:none; touch-action:manipulation }
 button, label { -webkit-tap-highlight-color:transparent }
@@ -63,12 +73,13 @@ main {
 header { display:flex; align-items:center; margin:var(--extra) calc(-2.2 * var(--u)) calc(3 * var(--u) + var(--extra)) 0; color:#214c49 }
 h1 { display:flex; align-items:center; gap:calc(1 * var(--u)); margin:0; font-size:calc(5.45 * var(--u)); letter-spacing:-.055em; font-weight:800 }
 h1 svg { width:1.17em; stroke-width:2.7 }
-.release { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#2c5550; white-space:nowrap; user-select:text; -webkit-user-select:text }
-.byline { font-weight:500; color:#38655f }
+.release { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#1d423e; white-space:nowrap; user-select:text; -webkit-user-select:text }
+.byline { font-weight:500; color:#244a45 }
 .tool {
   position:relative; display:grid; place-items:center;
-  width:max(40px,calc(11 * var(--u))); height:max(44px,calc(11 * var(--u)));
+  width:max(var(--tap-min),calc(11 * var(--u))); height:max(var(--tap-min),calc(11 * var(--u)));
   border-radius:50%;
+  transition:background-color 120ms ease;
 }
 .tool svg { width:max(19px,calc(5.4 * var(--u))) }
 .tool:active { background:#135b5121 }
@@ -121,6 +132,7 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
   background:var(--face);
   box-shadow:inset 0 2px 2px #fff9,inset 0 -2px 3px var(--shade),0 3px 0 var(--edge),
     0 4px 3px #081d1c99,0 2px 0 4px #274842,0 2px 0 5px #bcf3e7,0 3px 2px 5px #c8faef,0 -1px 3px 5px #447f7675,0 8px 8px 3px #34645a42;
+  transition:filter 120ms ease;
 }
 .key svg { width:calc(5.25 * var(--u)) }
 .key:active,.key.pressed {
@@ -128,11 +140,17 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
   box-shadow:inset 0 2px 5px #0002,0 1px 0 var(--edge),0 0 0 4px #274842,
     0 0 0 5px #bcf3e7,0 1px 2px 5px #c8faef,0 -3px 3px 5px #447f7675;
 }
+@media (hover: hover) {
+  .tool:hover { background:#135b5114 }
+  .key:hover { filter:brightness(1.02) }
+  #share:hover, #offline:hover { background:#cfe9de }
+  #close:hover, #resetOffset:hover { filter:brightness(.96) }
+}
 #tap,.step { touch-action:none }
 .legend {
   height:calc(11 * var(--u) + var(--extra)); padding:calc(1 * var(--u)) 17% 0;
   display:flex; align-items:center; gap:calc(2.3 * var(--u)); justify-content:center;
-  font-weight:700; font-size:calc(3.15 * var(--u)); letter-spacing:.14em; text-transform:uppercase; color:#2d615d;
+  font-weight:700; font-size:calc(3.15 * var(--u)); letter-spacing:.14em; text-transform:uppercase; color:#1d4844;
 }
 .legend::before,.legend::after { content:""; height:.48em; flex:1; margin-top:.45em; border-top:1.5px solid; opacity:.75 }
 .legend::before { border-left:1.5px solid }
@@ -157,17 +175,31 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
 .vents i:first-child,.vents i:last-child { height:55% }
 #notice { position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:clamp(11px,calc(3.3 * var(--u)),15px); line-height:1.22; font-weight:600 }
 .base:has(#notice:not(:empty)) .vents { visibility:hidden }
-dialog { color:#203d39; background:#fcfbf6; width:min(92vw,440px); max-height:88dvh; border:0; border-radius:22px; padding:0 22px 20px; line-height:1.5; overflow-wrap:anywhere }
+dialog { color:var(--ink); background:var(--surface); width:min(92vw,440px); max-height:88dvh; border:1px solid #d5dcd2b3; border-radius:22px; padding:0 22px 20px; line-height:1.5; overflow-wrap:anywhere; box-shadow:0 20px 56px #1426234d }
 dialog::backdrop { background:#14262366 }
-.share-bar { margin-top:14px; display:flex; flex-direction:column; gap:6px }
+.share-bar { margin-top:14px }
 #share {
   display:flex; align-items:center; justify-content:center; gap:8px;
-  width:100%; min-height:44px; padding:10px 14px; border-radius:12px;
-  background:#dff3eb; color:#15473e; font-weight:600;
+  width:100%; min-height:var(--tap-min); padding:10px 14px; border-radius:var(--radius);
+  background:#dff3eb; color:#15473e; font-weight:600; transition:background-color 120ms ease;
 }
 #share svg { width:19px; height:19px; flex:none }
 #share:active { background:#cde8dd }
-#shareStatus:not(:empty) { display:block; font-size:.9rem; color:#1c594e; user-select:text; -webkit-user-select:text }
+#shareStatus {
+  position:fixed; left:50%; bottom:max(20px,calc(16px + env(safe-area-inset-bottom)));
+  transform:translate(-50%, 8px); z-index:20; max-width:min(90vw,360px);
+  padding:10px 16px; border-radius:999px; background:#183a34; color:#f7fbf9;
+  font-size:.9rem; font-weight:600; box-shadow:0 8px 24px #0e242040;
+  opacity:0; pointer-events:none; transition:opacity 180ms ease, transform 180ms ease;
+}
+#shareStatus:empty { display:none }
+#shareStatus.show { opacity:1; transform:translate(-50%, 0) }
+#shareStatus.fallback {
+  position:static; transform:none; display:block; max-width:none; margin-top:8px;
+  padding:8px 12px; border-radius:var(--radius); background:#eef6f2; color:#15473e;
+  border:1px solid var(--line); box-shadow:none; font-weight:500;
+  opacity:1; pointer-events:auto; user-select:text; -webkit-user-select:text;
+}
 .rich p { margin:.85em 0 }
 .rich strong { font-weight:700; color:#14332e }
 .sync { margin-top:14px; padding:14px; background:#e2f1ec; border-radius:14px }
@@ -177,19 +209,20 @@ dialog::backdrop { background:#14262366 }
 #indicator.flash { background:#123e36 }
 #milliseconds { margin-inline-start:auto; font-variant-numeric:tabular-nums; white-space:nowrap }
 .sync div { margin-block:6px }
-#offset { flex:1; min-width:0; height:44px; margin:0; accent-color:#17685b }
-#resetOffset { min-height:44px; padding:0 9px; background:#fff; border-radius:10px; font-size:14px; font-weight:600 }
+#offset { flex:1; min-width:0; height:var(--tap-min); margin:0; accent-color:var(--accent) }
+#resetOffset { min-height:var(--tap-min); padding:0 9px; background:#fff; border-radius:10px; font-size:14px; font-weight:600; transition:filter 120ms ease }
 #syncHint { margin:0; font-size:.9rem }
-form { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; padding:12px 0; background:inherit; border-bottom:1px solid #d5dcd2 }
+form { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:2; padding:12px 0; background:inherit; border-bottom:1px solid var(--line) }
 h2,h3 { margin:0; font-size:1.15rem }
-#close { font-size:28px; width:44px; height:44px; border-radius:50%; background:#dcece6 }
+#close { font-size:28px; width:var(--tap-min); height:var(--tap-min); border-radius:50%; background:#dcece6; transition:filter 120ms ease }
 a { color:#126557 }
-#offline { display:block; padding:12px; background:#dff3eb; border-radius:12px; margin-bottom:1em; font-weight:600 }
+#offline { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; min-height:var(--tap-min); padding:10px 12px; background:#dff3eb; border-radius:var(--radius); margin-bottom:1em; font-weight:600; text-decoration:none; transition:background-color 120ms ease }
+#offline small { padding:2px 7px; border-radius:6px; background:#c9e6db; color:#15473e; font-size:.78em; font-weight:600 }
 small { white-space:nowrap }
 h3 + p { margin-top:.25em }
-footer { font-size:.9em; border-top:1px solid #ccc; display:flex; flex-direction:column; align-items:flex-start; gap:2px }
+footer { font-size:.9em; border-top:1px solid var(--line); padding-top:8px; margin-top:10px; display:flex; flex-direction:column; align-items:flex-start; gap:2px }
 footer details { width:100% }
-footer a { display:inline-flex; align-items:center; min-height:44px }
+footer a { display:inline-flex; align-items:center; min-height:var(--tap-min) }
 pre { white-space:pre-wrap }
 summary { cursor:pointer }
 @media (orientation:portrait) {
@@ -348,6 +381,24 @@ summary { cursor:pointer }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+#crashBar {
+  position:fixed; inset-inline:12px; bottom:max(12px,env(safe-area-inset-bottom)); z-index:999;
+  max-width:460px; margin-inline:auto; padding:12px 14px;
+  border-radius:var(--radius); background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); box-shadow:0 12px 32px #14262340;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+}
+#crashBar[hidden] { display:none }
+#crashBar p { margin:0; font-size:.95rem; font-weight:600 }
+.crash-actions { display:flex; flex-wrap:wrap; gap:8px }
+#crashBar button {
+  min-height:var(--tap-min); padding:0 14px; border-radius:10px; font-weight:600; font-size:.9rem;
+}
+#resetSettings { background:#e2f1ec; color:#15473e }
+#reloadPage { background:var(--accent); color:#fff }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+}
 </style>
 </head>
 <body>
@@ -482,6 +533,13 @@ SOFTWARE.</pre></details>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" dir="auto">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <aside id="crashBar" role="alert" hidden>
+    <p id="crashTitle" data-text="crashTitle" dir="auto">Something went wrong.</p>
+    <div class="crash-actions">
+      <button id="resetSettings" type="button" data-text="resetSettings" dir="auto">Reset settings</button>
+      <button id="reloadPage" type="button" data-text="reloadPage" dir="auto">Reload</button>
+    </div>
+  </aside>
 <script>
 const RELEASE = 'v014';
 </script>
@@ -1490,6 +1548,27 @@ for (const [code, labels] of Object.entries({
     "warning": "**เปิดหน้าจอค้างไว้** การล็อกหน้าจอหรือสลับแอปจะหยุดเสียง โปรดตรวจสอบโหมดปิดเสียงและระดับเสียง"
   }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "crashTitle": "Something went wrong.", "resetSettings": "Reset settings", "reloadPage": "Reload" },
+  "zh-TW": { "crashTitle": "發生非預期錯誤。", "resetSettings": "重設設定", "reloadPage": "重新載入" },
+  "zh-CN": { "crashTitle": "发生意外错误。", "resetSettings": "重置设置", "reloadPage": "重新加载" },
+  "ja": { "crashTitle": "予期しないエラーが発生しました。", "resetSettings": "設定をリセット", "reloadPage": "再読み込み" },
+  "ko": { "crashTitle": "예기치 않은 오류가 발생했습니다.", "resetSettings": "설정 초기화", "reloadPage": "새로고침" },
+  "es": { "crashTitle": "Algo salió mal.", "resetSettings": "Restablecer ajustes", "reloadPage": "Recargar" },
+  "pt": { "crashTitle": "Algo deu errado.", "resetSettings": "Redefinir ajustes", "reloadPage": "Recarregar" },
+  "fr": { "crashTitle": "Une erreur est survenue.", "resetSettings": "Réinitialiser", "reloadPage": "Recharger" },
+  "de": { "crashTitle": "Ein Fehler ist aufgetreten.", "resetSettings": "Zurücksetzen", "reloadPage": "Neu laden" },
+  "it": { "crashTitle": "Si è verificato un errore.", "resetSettings": "Ripristina", "reloadPage": "Ricarica" },
+  "ru": { "crashTitle": "Произошла ошибка.", "resetSettings": "Сбросить настройки", "reloadPage": "Перезагрузить" },
+  "tr": { "crashTitle": "Bir hata oluştu.", "resetSettings": "Ayarları sıfırla", "reloadPage": "Yeniden yükle" },
+  "ar": { "crashTitle": "حدث خطأ غير متوقع.", "resetSettings": "إعادة ضبط الإعدادات", "reloadPage": "إعادة التحميل" },
+  "hi": { "crashTitle": "कुछ गलत हो गया।", "resetSettings": "सेटिंग्स रीसेट करें", "reloadPage": "फिर से लोड करें" },
+  "bn": { "crashTitle": "একটি ত্রুটি ঘটেছে।", "resetSettings": "সেটিংস রিসেট করুন", "reloadPage": "রিলোড করুন" },
+  "id": { "crashTitle": "Terjadi kesalahan.", "resetSettings": "Reset pengaturan", "reloadPage": "Muat ulang" },
+  "vi": { "crashTitle": "Đã xảy ra lỗi.", "resetSettings": "Đặt lại cài đặt", "reloadPage": "Tải lại" },
+  "th": { "crashTitle": "เกิดข้อผิดพลาด", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadPage": "โหลดใหม่" }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1636,8 +1715,35 @@ if (typeof module !== 'undefined') module.exports = { TapTempo, BeatClock, click
 
 const el = id => document.getElementById(id);
 const storageKey = 'webTempo.language';
+const settingsKey = 'webTempo.settings';
+const SETTINGS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const crashBar = el('crashBar');
+function showCrash() {
+  if (crashBar) crashBar.hidden = false;
+}
+function isBenignError(err) {
+  return err?.name === 'AbortError' || err?.name === 'NotAllowedError';
+}
+window.addEventListener('error', event => {
+  if (event?.message === 'Script error.' && !event?.error) return;
+  showCrash();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (isBenignError(event?.reason)) return;
+  showCrash();
+});
+if (el('resetSettings')) {
+  el('resetSettings').onclick = () => {
+    try { localStorage.removeItem(settingsKey); } catch {}
+    try { localStorage.removeItem(storageKey); } catch {}
+    location.reload();
+  };
+}
+if (el('reloadPage')) {
+  el('reloadPage').onclick = () => location.reload();
+}
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 el('version').textContent = RELEASE;
@@ -1675,7 +1781,12 @@ function translate() {
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
-  if (el('shareStatus')) el('shareStatus').textContent = '';
+  if (el('shareStatus')) {
+    clearTimeout(shareTimer);
+    clearTimeout(shareFadeTimer);
+    el('shareStatus').textContent = '';
+    el('shareStatus').classList.remove('show', 'fallback');
+  }
   render();
 }
 language.onchange = () => {
@@ -1693,16 +1804,32 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => {
-  if (el('shareStatus')) el('shareStatus').textContent = '';
+  if (el('shareStatus')) {
+    clearTimeout(shareTimer);
+    clearTimeout(shareFadeTimer);
+    el('shareStatus').textContent = '';
+    el('shareStatus').classList.remove('show', 'fallback');
+  }
   dialog.showModal();
 };
+dialog.addEventListener('click', event => {
+  const rect = dialog.getBoundingClientRect?.();
+  if (!rect) return;
+  if (event.target === dialog &&
+      (event.clientX < rect.left || event.clientX > rect.right ||
+       event.clientY < rect.top || event.clientY > rect.bottom)) {
+    dialog.close();
+  }
+});
 const publicURL = 'https://peterkuo.github.io/tempo/';
-let shareTimer;
+let shareTimer, shareFadeTimer;
 if (el('share')) {
   el('share').onclick = async () => {
     const status = el('shareStatus');
     const url = choice ? publicURL + '?lang=' + choice : publicURL;
     clearTimeout(shareTimer);
+    clearTimeout(shareFadeTimer);
+    status.classList.remove('show', 'fallback');
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: document.title, url });
@@ -1714,9 +1841,14 @@ if (el('share')) {
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = t.shareCopied;
-      shareTimer = setTimeout(() => { status.textContent = ''; }, 3000);
+      status.classList.toggle('show', true);
+      shareTimer = setTimeout(() => {
+        status.classList.remove('show');
+        shareFadeTimer = setTimeout(() => { status.textContent = ''; }, 200);
+      }, 1800);
     } catch {
       status.textContent = url;
+      status.classList.toggle('fallback', true);
     }
   };
 }
@@ -1728,8 +1860,18 @@ const pulse = el('pulse');
 const display = new BeatDisplay();
 const indicator = el('indicator');
 const adjustment = el('offset');
-let saved;
-try { saved = JSON.parse(localStorage.getItem('webTempo.settings')); } catch {}
+function readSettings() {
+  try {
+    const raw = localStorage.getItem(settingsKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+const saved = readSettings();
 let bpm = inRange(saved?.bpm, 20, 300, 120);
 let beats = inRange(saved?.beats, 1, 9, 4);
 let muted = saved?.muted === true;
@@ -1752,7 +1894,7 @@ async function keepScreenOn() {
 }
 
 function save() {
-  try { localStorage.setItem('webTempo.settings', JSON.stringify({ bpm, beats, muted, offset })); } catch {}
+  try { localStorage.setItem(settingsKey, JSON.stringify({ schemaVersion: SETTINGS_SCHEMA, bpm, beats, muted, offset })); } catch {}
 }
 
 function notify(key, duration = 0) {
@@ -1769,7 +1911,7 @@ function showOffset() {
   adjustment.setAttribute('aria-valuetext', text);
 }
 adjustment.oninput = () => {
-  offset = adjustment.valueAsNumber;
+  offset = inRange(Math.round(adjustment.valueAsNumber), -50, 350, 0);
   showOffset();
   save();
 };
@@ -2052,6 +2194,12 @@ contact(el('tap'), tap);
 contact(el('up'), () => step(1), true);
 contact(el('down'), () => step(-1), true);
 document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !dialog.open && !event.target.matches?.('input,select,textarea')) {
+    event.preventDefault();
+    el('help').click();
+    return;
+  }
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open || event.target === language) return;
   if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(1);
   else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(-1);

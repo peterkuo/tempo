@@ -2,8 +2,35 @@
 
 const el = id => document.getElementById(id);
 const storageKey = 'webTempo.language';
+const settingsKey = 'webTempo.settings';
+const SETTINGS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const crashBar = el('crashBar');
+function showCrash() {
+  if (crashBar) crashBar.hidden = false;
+}
+function isBenignError(err) {
+  return err?.name === 'AbortError' || err?.name === 'NotAllowedError';
+}
+window.addEventListener('error', event => {
+  if (event?.message === 'Script error.' && !event?.error) return;
+  showCrash();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (isBenignError(event?.reason)) return;
+  showCrash();
+});
+if (el('resetSettings')) {
+  el('resetSettings').onclick = () => {
+    try { localStorage.removeItem(settingsKey); } catch {}
+    try { localStorage.removeItem(storageKey); } catch {}
+    location.reload();
+  };
+}
+if (el('reloadPage')) {
+  el('reloadPage').onclick = () => location.reload();
+}
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 el('version').textContent = RELEASE;
@@ -41,7 +68,12 @@ function translate() {
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
-  if (el('shareStatus')) el('shareStatus').textContent = '';
+  if (el('shareStatus')) {
+    clearTimeout(shareTimer);
+    clearTimeout(shareFadeTimer);
+    el('shareStatus').textContent = '';
+    el('shareStatus').classList.remove('show', 'fallback');
+  }
   render();
 }
 language.onchange = () => {
@@ -59,16 +91,32 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => {
-  if (el('shareStatus')) el('shareStatus').textContent = '';
+  if (el('shareStatus')) {
+    clearTimeout(shareTimer);
+    clearTimeout(shareFadeTimer);
+    el('shareStatus').textContent = '';
+    el('shareStatus').classList.remove('show', 'fallback');
+  }
   dialog.showModal();
 };
+dialog.addEventListener('click', event => {
+  const rect = dialog.getBoundingClientRect?.();
+  if (!rect) return;
+  if (event.target === dialog &&
+      (event.clientX < rect.left || event.clientX > rect.right ||
+       event.clientY < rect.top || event.clientY > rect.bottom)) {
+    dialog.close();
+  }
+});
 const publicURL = 'https://peterkuo.github.io/tempo/';
-let shareTimer;
+let shareTimer, shareFadeTimer;
 if (el('share')) {
   el('share').onclick = async () => {
     const status = el('shareStatus');
     const url = choice ? publicURL + '?lang=' + choice : publicURL;
     clearTimeout(shareTimer);
+    clearTimeout(shareFadeTimer);
+    status.classList.remove('show', 'fallback');
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: document.title, url });
@@ -80,9 +128,14 @@ if (el('share')) {
     try {
       await navigator.clipboard.writeText(url);
       status.textContent = t.shareCopied;
-      shareTimer = setTimeout(() => { status.textContent = ''; }, 3000);
+      status.classList.toggle('show', true);
+      shareTimer = setTimeout(() => {
+        status.classList.remove('show');
+        shareFadeTimer = setTimeout(() => { status.textContent = ''; }, 200);
+      }, 1800);
     } catch {
       status.textContent = url;
+      status.classList.toggle('fallback', true);
     }
   };
 }
@@ -94,8 +147,18 @@ const pulse = el('pulse');
 const display = new BeatDisplay();
 const indicator = el('indicator');
 const adjustment = el('offset');
-let saved;
-try { saved = JSON.parse(localStorage.getItem('webTempo.settings')); } catch {}
+function readSettings() {
+  try {
+    const raw = localStorage.getItem(settingsKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+const saved = readSettings();
 let bpm = inRange(saved?.bpm, 20, 300, 120);
 let beats = inRange(saved?.beats, 1, 9, 4);
 let muted = saved?.muted === true;
@@ -118,7 +181,7 @@ async function keepScreenOn() {
 }
 
 function save() {
-  try { localStorage.setItem('webTempo.settings', JSON.stringify({ bpm, beats, muted, offset })); } catch {}
+  try { localStorage.setItem(settingsKey, JSON.stringify({ schemaVersion: SETTINGS_SCHEMA, bpm, beats, muted, offset })); } catch {}
 }
 
 function notify(key, duration = 0) {
@@ -135,7 +198,7 @@ function showOffset() {
   adjustment.setAttribute('aria-valuetext', text);
 }
 adjustment.oninput = () => {
-  offset = adjustment.valueAsNumber;
+  offset = inRange(Math.round(adjustment.valueAsNumber), -50, 350, 0);
   showOffset();
   save();
 };
@@ -418,6 +481,12 @@ contact(el('tap'), tap);
 contact(el('up'), () => step(1), true);
 contact(el('down'), () => step(-1), true);
 document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !dialog.open && !event.target.matches?.('input,select,textarea')) {
+    event.preventDefault();
+    el('help').click();
+    return;
+  }
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open || event.target === language) return;
   if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(1);
   else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(-1);

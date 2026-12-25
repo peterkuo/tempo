@@ -1,0 +1,48 @@
+name: Verify Web App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: JS syntax check
+        run: |
+          for f in *.js; do node --check "$f"; done
+      - name: Static, locale, archive & offline verification
+        run: node --test tools/verify.mjs
+      - name: Post-deploy Pages smoke check (public main push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+        continue-on-error: true
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const owner = process.env.GITHUB_REPOSITORY_OWNER;
+            const repo = process.env.GITHUB_REPOSITORY.split("/")[1];
+            const expected = fs.readFileSync("version.js", "utf8").match(/RELEASE\s*=\s*\x27([^\x27]+)\x27/)?.[1] || "";
+            const base = `https://${owner}.github.io/${repo}/`;
+            setTimeout(async () => {
+              try {
+                const [home, ver, off] = await Promise.all([fetch(base), fetch(base + "version.js"), fetch(base + "offline.html")]);
+                const verText = ver.ok ? await ver.text() : "";
+                const issues = [];
+                if (!home.ok) issues.push(`index HTTP ${home.status}`);
+                if (!ver.ok) issues.push(`version.js HTTP ${ver.status}`);
+                if (!off.ok) issues.push(`offline.html HTTP ${off.status}`);
+                if (expected && !verText.includes(expected)) issues.push(`expected ${expected}`);
+                if (issues.length) { console.error("FAIL pages-smoke:", issues.join("; ")); process.exit(1); }
+                console.log(`PASS pages-smoke: ${base} (${expected})`);
+              } catch (err) {
+                console.error("FAIL pages-smoke:", err.message);
+                process.exit(1);
+              }
+            }, 20000);
+          '
