@@ -76,7 +76,8 @@ h1 svg { width:1.17em; stroke-width:2.7 }
 .release { margin-inline:calc(1.6 * var(--u)) auto; font-size:max(10px,calc(2.7 * var(--u))); font-weight:600; color:#1d423e; white-space:nowrap; user-select:text; -webkit-user-select:text }
 .byline { font-weight:500; color:#244a45 }
 .tool {
-  position:relative; display:grid; place-items:center;
+  position:relative; display:grid; place-items:center; flex-shrink:0;
+  min-width:var(--tap-min); min-height:var(--tap-min);
   width:max(var(--tap-min),calc(11 * var(--u))); height:max(var(--tap-min),calc(11 * var(--u)));
   border-radius:50%;
   transition:background-color 120ms ease;
@@ -106,7 +107,8 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
   height:calc(5 * var(--u)); margin-bottom:calc(1.4 * var(--u));
   font-size:calc(3.55 * var(--u)); font-weight:700; letter-spacing:.05em; text-transform:uppercase;
 }
-.speed { width:68% }
+.speed { width:68%; display:block; text-align:left; border-radius:calc(1.6 * var(--u)); transition:background-color 120ms ease }
+.speed:active { background:#1c352c22 }
 .speed span { justify-content:flex-start }
 .speed span svg { height:1.32em }
 .measure { width:25%; display:flex; flex-direction:column; align-items:center; justify-content:space-between; border-left:1px solid #20312b54; padding-left:4% }
@@ -142,9 +144,10 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
 }
 @media (hover: hover) {
   .tool:hover { background:#135b5114 }
+  .speed:hover { background:#1c352c12 }
   .key:hover { filter:brightness(1.02) }
-  #share:hover, #offline:hover { background:#cfe9de }
-  #close:hover, #resetOffset:hover { filter:brightness(.96) }
+  #share:hover, #offline:hover, .bpm-presets button:hover { background:#cfe9de }
+  #close:hover, #bpmClose:hover, #resetOffset:hover, #bpmCancel:hover, #bpmApply:hover { filter:brightness(.96) }
 }
 #tap,.step { touch-action:none }
 .legend {
@@ -212,9 +215,27 @@ dialog::backdrop { background:#14262366 }
 #offset { flex:1; min-width:0; height:var(--tap-min); margin:0; accent-color:var(--accent) }
 #resetOffset { min-height:var(--tap-min); padding:0 9px; background:#fff; border-radius:10px; font-size:14px; font-weight:600; transition:filter 120ms ease }
 #syncHint { margin:0; font-size:.9rem }
-form { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:2; padding:12px 0; background:inherit; border-bottom:1px solid var(--line) }
+form[method="dialog"] { display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:2; padding:12px 0; background:inherit; border-bottom:1px solid var(--line) }
 h2,h3 { margin:0; font-size:1.15rem }
-#close { font-size:28px; width:var(--tap-min); height:var(--tap-min); border-radius:50%; background:#dcece6; transition:filter 120ms ease }
+#close, #bpmClose { font-size:28px; width:var(--tap-min); height:var(--tap-min); border-radius:50%; background:#dcece6; transition:filter 120ms ease }
+#bpmDialog { width:min(92vw,340px) }
+.bpm-body { display:flex; flex-direction:column; gap:14px; padding-top:14px }
+.bpm-input-row { display:flex; align-items:center; gap:10px }
+#bpmInput {
+  flex:1; min-width:0; min-height:48px; padding:8px 12px; border:1.5px solid var(--line); border-radius:var(--radius);
+  background:#fff; color:var(--ink); font:700 1.65rem/1.2 inherit; font-variant-numeric:tabular-nums; text-align:center;
+}
+.bpm-unit { font-weight:700; font-size:1rem; letter-spacing:.06em; color:#244a45 }
+.bpm-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.bpm-presets button {
+  min-height:var(--tap-min); border-radius:10px; background:#dff3eb; color:#15473e;
+  font-weight:700; font-variant-numeric:tabular-nums; transition:background-color 120ms ease;
+}
+.bpm-presets button:active { background:#cde8dd }
+.bpm-actions { display:flex; gap:10px; justify-content:flex-end }
+.bpm-actions button { min-height:var(--tap-min); flex:1; padding:0 14px; border-radius:var(--radius); font-weight:600; transition:filter 120ms ease }
+#bpmCancel { background:#e2f1ec; color:#15473e }
+#bpmApply { background:var(--accent); color:#fff }
 a { color:#126557 }
 #offline { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; min-height:var(--tap-min); padding:10px 12px; background:#dff3eb; border-radius:var(--radius); margin-bottom:1em; font-weight:600; text-decoration:none; transition:background-color 120ms ease }
 #offline small { padding:2px 7px; border-radius:6px; background:#c9e6db; color:#15473e; font-size:.78em; font-weight:600 }
@@ -342,14 +363,16 @@ summary { cursor:pointer }
     .step svg { width:calc(10 * var(--u)) }
   }
   @media (max-width:310px), (orientation:landscape) and (max-width:550px) {
-    h1 { font-size:14px }
+    h1 { font-size:13px }
     h1 svg { display:none }
-    .tool { flex-shrink:1 }
+    .release { margin-inline:4px auto; font-size:10px }
     .key { font-size:11px }
     .key svg { width:15px }
   }
   @media (max-width:360px), (max-height:340px), (orientation:landscape) and (max-width:680px) {
-    .tool { width:38px; height:42px }
+    header { margin-right:0 }
+    h1 { font-size:max(14px,calc(4.6 * var(--u))) }
+    .release { margin-inline:4px auto; font-size:10px }
     .key { letter-spacing:0 }
     .row { gap:18px }
   }
@@ -431,12 +454,12 @@ summary { cursor:pointer }
         </header>
         <div class="bezel">
           <div class="lcd">
-            <div class="readout" aria-hidden="true">
-              <div class="speed">
-                <span><svg viewBox="0 0 16 20"><path fill="currentColor" stroke="none" d="M10 2h2v12c0 5-9 7-9 2 0-3 4-5 7-4z"/></svg>BPM</span>
-                <svg id="digits" viewBox="0 0 178 94"></svg>
-              </div>
-              <div class="measure">
+            <div class="readout">
+              <button type="button" class="speed" id="bpmTrigger" aria-haspopup="dialog" aria-label="Set tempo">
+                <span aria-hidden="true"><svg viewBox="0 0 16 20"><path fill="currentColor" stroke="none" d="M10 2h2v12c0 5-9 7-9 2 0-3 4-5 7-4z"/></svg>BPM</span>
+                <svg id="digits" viewBox="0 0 178 94" aria-hidden="true"></svg>
+              </button>
+              <div class="measure" aria-hidden="true">
                 <span data-text="beat" dir="auto">Beat</span>
                 <svg id="beats" viewBox="0 0 54 94"></svg>
               </div>
@@ -533,6 +556,31 @@ SOFTWARE.</pre></details>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" dir="auto">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <dialog id="bpmDialog" aria-labelledby="bpmDialogTitle">
+    <form method="dialog">
+      <h2 id="bpmDialogTitle" data-text="setTempo" dir="auto">Set tempo</h2>
+      <button id="bpmClose" aria-label="Close">×</button>
+    </form>
+    <form id="bpmForm" class="bpm-body">
+      <div class="bpm-input-row" dir="ltr">
+        <input id="bpmInput" type="number" inputmode="numeric" min="20" max="300" step="1" required aria-labelledby="bpmDialogTitle">
+        <span class="bpm-unit">BPM</span>
+      </div>
+      <div class="bpm-presets" dir="ltr">
+        <button type="button" data-bpm="60">60</button>
+        <button type="button" data-bpm="80">80</button>
+        <button type="button" data-bpm="100">100</button>
+        <button type="button" data-bpm="120">120</button>
+        <button type="button" data-bpm="140">140</button>
+        <button type="button" data-bpm="160">160</button>
+        <button type="button" data-bpm="180">180</button>
+      </div>
+      <div class="bpm-actions">
+        <button type="button" id="bpmCancel" data-text="close" dir="auto">Close</button>
+        <button type="submit" id="bpmApply" data-text="apply" dir="auto">Apply</button>
+      </div>
+    </form>
+  </dialog>
   <aside id="crashBar" role="alert" hidden>
     <p id="crashTitle" data-text="crashTitle" dir="auto">Something went wrong.</p>
     <div class="crash-actions">
@@ -541,7 +589,7 @@ SOFTWARE.</pre></details>
     </div>
   </aside>
 <script>
-const RELEASE = 'v015';
+const RELEASE = 'v016';
 </script>
 <script>
 'use strict';
@@ -1569,6 +1617,27 @@ for (const [code, labels] of Object.entries({
   "vi": { "crashTitle": "Đã xảy ra lỗi.", "resetSettings": "Đặt lại cài đặt", "reloadPage": "Tải lại" },
   "th": { "crashTitle": "เกิดข้อผิดพลาด", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadPage": "โหลดใหม่" }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "setTempo": "Set tempo", "apply": "Apply" },
+  "zh-TW": { "setTempo": "設定速度", "apply": "套用" },
+  "zh-CN": { "setTempo": "设置速度", "apply": "应用" },
+  "ja": { "setTempo": "テンポを設定", "apply": "適用" },
+  "ko": { "setTempo": "템포 설정", "apply": "적용" },
+  "es": { "setTempo": "Ajustar tempo", "apply": "Aplicar" },
+  "pt": { "setTempo": "Definir andamento", "apply": "Aplicar" },
+  "fr": { "setTempo": "Régler le tempo", "apply": "Appliquer" },
+  "de": { "setTempo": "Tempo festlegen", "apply": "Übernehmen" },
+  "it": { "setTempo": "Imposta tempo", "apply": "Applica" },
+  "ru": { "setTempo": "Задать темп", "apply": "Применить" },
+  "tr": { "setTempo": "Tempoyu ayarla", "apply": "Uygula" },
+  "ar": { "setTempo": "ضبط السرعة", "apply": "تطبيق" },
+  "hi": { "setTempo": "गति सेट करें", "apply": "लागू करें" },
+  "bn": { "setTempo": "গতি সেট করুন", "apply": "প্রয়োগ করুন" },
+  "id": { "setTempo": "Atur tempo", "apply": "Terapkan" },
+  "vi": { "setTempo": "Đặt tốc độ", "apply": "Áp dụng" },
+  "th": { "setTempo": "ตั้งความเร็ว", "apply": "ใช้" }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1719,6 +1788,10 @@ const settingsKey = 'webTempo.settings';
 const SETTINGS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const bpmDialog = el('bpmDialog');
+const bpmInput = el('bpmInput');
+const bpmForm = el('bpmForm');
+const bpmTrigger = el('bpmTrigger');
 const crashBar = el('crashBar');
 function showCrash() {
   if (crashBar) crashBar.hidden = false;
@@ -1778,6 +1851,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  if (el('bpmClose')) el('bpmClose').setAttribute('aria-label', t.close);
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
@@ -1812,21 +1886,57 @@ el('help').onclick = () => {
   }
   dialog.showModal();
 };
-dialog.addEventListener('click', event => {
-  const rect = dialog.getBoundingClientRect?.();
-  if (!rect) return;
-  if (event.target === dialog &&
-      (event.clientX < rect.left || event.clientX > rect.right ||
-       event.clientY < rect.top || event.clientY > rect.bottom)) {
-    dialog.close();
+function closeOnBackdrop(dlg) {
+  if (!dlg) return;
+  dlg.addEventListener('click', event => {
+    const rect = dlg.getBoundingClientRect?.();
+    if (!rect) return;
+    if (event.target === dlg &&
+        (event.clientX < rect.left || event.clientX > rect.right ||
+         event.clientY < rect.top || event.clientY > rect.bottom)) {
+      dlg.close();
+    }
+  });
+}
+closeOnBackdrop(dialog);
+closeOnBackdrop(bpmDialog);
+if (bpmTrigger && bpmDialog && bpmInput) {
+  bpmTrigger.onclick = () => {
+    bpmInput.value = String(bpm);
+    bpmDialog.showModal();
+    bpmInput.focus();
+    bpmInput.select?.();
+  };
+  if (el('bpmCancel')) el('bpmCancel').onclick = () => bpmDialog.close();
+  if (bpmForm) {
+    bpmForm.onsubmit = event => {
+      event.preventDefault();
+      const value = Math.round(Number(bpmInput.value));
+      if (Number.isFinite(value)) {
+        taps.reset();
+        setTempo(value);
+      }
+      bpmDialog.close();
+    };
   }
-});
+  for (const btn of bpmDialog.querySelectorAll?.('[data-bpm]') || []) {
+    btn.onclick = () => {
+      taps.reset();
+      setTempo(Number(btn.dataset.bpm));
+      bpmDialog.close();
+    };
+  }
+}
 const publicURL = 'https://peterkuo.github.io/tempo/';
 let shareTimer, shareFadeTimer;
 if (el('share')) {
   el('share').onclick = async () => {
     const status = el('shareStatus');
-    const url = choice ? publicURL + '?lang=' + choice : publicURL;
+    const shareParams = new URLSearchParams();
+    if (choice) shareParams.set('lang', choice);
+    shareParams.set('bpm', String(bpm));
+    shareParams.set('beats', String(beats));
+    const url = publicURL + '?' + shareParams.toString();
     clearTimeout(shareTimer);
     clearTimeout(shareFadeTimer);
     status.classList.remove('show', 'fallback');
@@ -1872,12 +1982,16 @@ function readSettings() {
   }
 }
 const saved = readSettings();
-let bpm = inRange(saved?.bpm, 20, 300, 120);
-let beats = inRange(saved?.beats, 1, 9, 4);
+const urlParams = new URLSearchParams(location.search);
+const savedBpm = inRange(saved?.bpm, 20, 300, 120);
+const savedBeats = inRange(saved?.beats, 1, 9, 4);
+let bpm = inRange(urlParams.has('bpm') ? Number(urlParams.get('bpm')) : savedBpm, 20, 300, savedBpm);
+let beats = inRange(urlParams.has('beats') ? Number(urlParams.get('beats')) : savedBeats, 1, 9, savedBeats);
 let muted = saved?.muted === true;
-let t, context, clock, interval, frame, pending, message, timeout;
+let t, context, clock, interval, frame, pending, message, timeout, tapFlashTimer;
 let playing = false;
 let visualOnly = false;
+let warned = false;
 let lastFrame = 0;
 let beatTimer;
 let offset = inRange(saved?.offset, -50, 350, 0);
@@ -1967,6 +2081,7 @@ function render() {
     pulse.replaceChildren(...Array.from({length:beats}, () => document.createElement('i')));
     displayBeat(playing ? -1 : 0, false);
   }
+  if (bpmTrigger) bpmTrigger.setAttribute('aria-label', t.setTempo + ' · ' + bpm + ' BPM');
   el('beat').setAttribute('aria-label', t.beat + ' ' + beats);
   el('down').setAttribute('aria-disabled', bpm === 20);
   el('up').setAttribute('aria-disabled', bpm === 300);
@@ -2082,7 +2197,10 @@ async function start() {
   }
   playing = true;
   render();
-  notify('warning', 5200);
+  if (!warned) {
+    warned = true;
+    notify('warning', 5200);
+  }
   if (muted) return startBar(true);
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -2118,8 +2236,9 @@ sound.onclick = () => {
   if (playing) start();
   else render();
 };
-el('beat').onclick = () => {
-  beats = beats % 9 + 1;
+function setBeats(next) {
+  if (next === beats) return;
+  beats = next;
   if (clock) {
     display.queue.length = 0;
     cancelBeatTimer();
@@ -2135,6 +2254,36 @@ el('beat').onclick = () => {
   }
   save();
   render();
+}
+
+const beatBtn = el('beat');
+let beatHoldTimer, beatHeld = false;
+function clearBeatHold() {
+  clearTimeout(beatHoldTimer);
+  beatHoldTimer = undefined;
+}
+beatBtn.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  beatHeld = false;
+  clearBeatHold();
+  beatHoldTimer = setTimeout(() => {
+    beatHeld = true;
+    setBeats(4);
+  }, 450);
+};
+beatBtn.onpointerup = beatBtn.onpointercancel = beatBtn.onpointerleave = clearBeatHold;
+beatBtn.onclick = event => {
+  clearBeatHold();
+  if (beatHeld) {
+    beatHeld = false;
+    return;
+  }
+  setBeats(event?.shiftKey ? (beats + 7) % 9 + 1 : beats % 9 + 1);
+};
+beatBtn.oncontextmenu = event => {
+  event.preventDefault();
+  clearBeatHold();
+  setBeats((beats + 7) % 9 + 1);
 };
 
 function setTempo(value) {
@@ -2165,11 +2314,19 @@ function step(delta) {
 
 function tap() {
   const result = taps.tap(performance.now());
-  if (result) setTempo(result);
+  if (result) {
+    setTempo(result);
+  } else if (!playing) {
+    clearTimeout(tapFlashTimer);
+    displayBeat(0, true);
+    tapFlashTimer = setTimeout(() => {
+      if (!playing) displayBeat(0, false);
+    }, 110);
+  }
 }
 
 // Start on contact. Keyboard and assistive clicks have no pointer count.
-function contact(button, action, repeat = false) {
+function contact(button, action, repeatStep = 0) {
   let timer;
   function release() {
     clearTimeout(timer);
@@ -2180,8 +2337,25 @@ function contact(button, action, repeat = false) {
     button.setPointerCapture(event.pointerId);
     button.classList.add('pressed');
     action();
-    if (repeat) {
-      const hold = () => { action(); timer = setTimeout(hold, 68); };
+    if (repeatStep) {
+      const started = performance.now();
+      const hold = () => {
+        const elapsed = performance.now() - started;
+        if (elapsed >= 2200) {
+          const next = repeatStep > 0 ? Math.ceil((bpm + 1) / 10) * 10 : Math.floor((bpm - 1) / 10) * 10;
+          taps.reset();
+          setTempo(next);
+          timer = setTimeout(hold, 75);
+        } else if (elapsed >= 1000) {
+          const next = repeatStep > 0 ? Math.ceil((bpm + 1) / 5) * 5 : Math.floor((bpm - 1) / 5) * 5;
+          taps.reset();
+          setTempo(next);
+          timer = setTimeout(hold, 80);
+        } else {
+          action();
+          timer = setTimeout(hold, 68);
+        }
+      };
       timer = setTimeout(hold, 390);
     }
   };
@@ -2191,22 +2365,29 @@ function contact(button, action, repeat = false) {
 }
 
 contact(el('tap'), tap);
-contact(el('up'), () => step(1), true);
-contact(el('down'), () => step(-1), true);
+contact(el('up'), () => step(1), 1);
+contact(el('down'), () => step(-1), -1);
 document.addEventListener('keydown', event => {
+  const anyDialogOpen = dialog?.open || bpmDialog?.open;
+  const inField = event.target?.matches?.('input,select,textarea');
   if (event.key === '?' && !event.altKey && !event.ctrlKey && !event.metaKey &&
-      !dialog.open && !event.target.matches?.('input,select,textarea')) {
+      !anyDialogOpen && !inField) {
     event.preventDefault();
     el('help').click();
     return;
   }
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open || event.target === language) return;
-  if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(1);
-  else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(-1);
-  else if (event.key === ' ' && !event.target.matches('button:focus-visible')) {
+  if (event.altKey || event.ctrlKey || event.metaKey || anyDialogOpen || inField || event.target === language) return;
+  const key = event.key.toLowerCase();
+  if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(event.shiftKey ? 10 : 1);
+  else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(event.shiftKey ? -10 : -1);
+  else if (!event.shiftKey && event.key === ' ' && !event.target.matches?.('button:focus-visible')) {
     if (!event.repeat) play.click();
-  } else if (event.key.toLowerCase() === 't') {
+  } else if (!event.shiftKey && key === 't') {
     if (!event.repeat) tap();
+  } else if (!event.shiftKey && key === 'm') {
+    if (!event.repeat) sound.click();
+  } else if (key === 'b') {
+    if (!event.repeat) setBeats(event.shiftKey ? (beats + 7) % 9 + 1 : beats % 9 + 1);
   } else return;
   event.preventDefault();
 });

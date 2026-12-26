@@ -6,6 +6,10 @@ const settingsKey = 'webTempo.settings';
 const SETTINGS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const bpmDialog = el('bpmDialog');
+const bpmInput = el('bpmInput');
+const bpmForm = el('bpmForm');
+const bpmTrigger = el('bpmTrigger');
 const crashBar = el('crashBar');
 function showCrash() {
   if (crashBar) crashBar.hidden = false;
@@ -65,6 +69,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  if (el('bpmClose')) el('bpmClose').setAttribute('aria-label', t.close);
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
@@ -99,21 +104,57 @@ el('help').onclick = () => {
   }
   dialog.showModal();
 };
-dialog.addEventListener('click', event => {
-  const rect = dialog.getBoundingClientRect?.();
-  if (!rect) return;
-  if (event.target === dialog &&
-      (event.clientX < rect.left || event.clientX > rect.right ||
-       event.clientY < rect.top || event.clientY > rect.bottom)) {
-    dialog.close();
+function closeOnBackdrop(dlg) {
+  if (!dlg) return;
+  dlg.addEventListener('click', event => {
+    const rect = dlg.getBoundingClientRect?.();
+    if (!rect) return;
+    if (event.target === dlg &&
+        (event.clientX < rect.left || event.clientX > rect.right ||
+         event.clientY < rect.top || event.clientY > rect.bottom)) {
+      dlg.close();
+    }
+  });
+}
+closeOnBackdrop(dialog);
+closeOnBackdrop(bpmDialog);
+if (bpmTrigger && bpmDialog && bpmInput) {
+  bpmTrigger.onclick = () => {
+    bpmInput.value = String(bpm);
+    bpmDialog.showModal();
+    bpmInput.focus();
+    bpmInput.select?.();
+  };
+  if (el('bpmCancel')) el('bpmCancel').onclick = () => bpmDialog.close();
+  if (bpmForm) {
+    bpmForm.onsubmit = event => {
+      event.preventDefault();
+      const value = Math.round(Number(bpmInput.value));
+      if (Number.isFinite(value)) {
+        taps.reset();
+        setTempo(value);
+      }
+      bpmDialog.close();
+    };
   }
-});
+  for (const btn of bpmDialog.querySelectorAll?.('[data-bpm]') || []) {
+    btn.onclick = () => {
+      taps.reset();
+      setTempo(Number(btn.dataset.bpm));
+      bpmDialog.close();
+    };
+  }
+}
 const publicURL = 'https://peterkuo.github.io/tempo/';
 let shareTimer, shareFadeTimer;
 if (el('share')) {
   el('share').onclick = async () => {
     const status = el('shareStatus');
-    const url = choice ? publicURL + '?lang=' + choice : publicURL;
+    const shareParams = new URLSearchParams();
+    if (choice) shareParams.set('lang', choice);
+    shareParams.set('bpm', String(bpm));
+    shareParams.set('beats', String(beats));
+    const url = publicURL + '?' + shareParams.toString();
     clearTimeout(shareTimer);
     clearTimeout(shareFadeTimer);
     status.classList.remove('show', 'fallback');
@@ -159,12 +200,16 @@ function readSettings() {
   }
 }
 const saved = readSettings();
-let bpm = inRange(saved?.bpm, 20, 300, 120);
-let beats = inRange(saved?.beats, 1, 9, 4);
+const urlParams = new URLSearchParams(location.search);
+const savedBpm = inRange(saved?.bpm, 20, 300, 120);
+const savedBeats = inRange(saved?.beats, 1, 9, 4);
+let bpm = inRange(urlParams.has('bpm') ? Number(urlParams.get('bpm')) : savedBpm, 20, 300, savedBpm);
+let beats = inRange(urlParams.has('beats') ? Number(urlParams.get('beats')) : savedBeats, 1, 9, savedBeats);
 let muted = saved?.muted === true;
-let t, context, clock, interval, frame, pending, message, timeout;
+let t, context, clock, interval, frame, pending, message, timeout, tapFlashTimer;
 let playing = false;
 let visualOnly = false;
+let warned = false;
 let lastFrame = 0;
 let beatTimer;
 let offset = inRange(saved?.offset, -50, 350, 0);
@@ -254,6 +299,7 @@ function render() {
     pulse.replaceChildren(...Array.from({length:beats}, () => document.createElement('i')));
     displayBeat(playing ? -1 : 0, false);
   }
+  if (bpmTrigger) bpmTrigger.setAttribute('aria-label', t.setTempo + ' · ' + bpm + ' BPM');
   el('beat').setAttribute('aria-label', t.beat + ' ' + beats);
   el('down').setAttribute('aria-disabled', bpm === 20);
   el('up').setAttribute('aria-disabled', bpm === 300);
@@ -369,7 +415,10 @@ async function start() {
   }
   playing = true;
   render();
-  notify('warning', 5200);
+  if (!warned) {
+    warned = true;
+    notify('warning', 5200);
+  }
   if (muted) return startBar(true);
   try {
     context ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -405,8 +454,9 @@ sound.onclick = () => {
   if (playing) start();
   else render();
 };
-el('beat').onclick = () => {
-  beats = beats % 9 + 1;
+function setBeats(next) {
+  if (next === beats) return;
+  beats = next;
   if (clock) {
     display.queue.length = 0;
     cancelBeatTimer();
@@ -422,6 +472,36 @@ el('beat').onclick = () => {
   }
   save();
   render();
+}
+
+const beatBtn = el('beat');
+let beatHoldTimer, beatHeld = false;
+function clearBeatHold() {
+  clearTimeout(beatHoldTimer);
+  beatHoldTimer = undefined;
+}
+beatBtn.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  beatHeld = false;
+  clearBeatHold();
+  beatHoldTimer = setTimeout(() => {
+    beatHeld = true;
+    setBeats(4);
+  }, 450);
+};
+beatBtn.onpointerup = beatBtn.onpointercancel = beatBtn.onpointerleave = clearBeatHold;
+beatBtn.onclick = event => {
+  clearBeatHold();
+  if (beatHeld) {
+    beatHeld = false;
+    return;
+  }
+  setBeats(event?.shiftKey ? (beats + 7) % 9 + 1 : beats % 9 + 1);
+};
+beatBtn.oncontextmenu = event => {
+  event.preventDefault();
+  clearBeatHold();
+  setBeats((beats + 7) % 9 + 1);
 };
 
 function setTempo(value) {
@@ -452,11 +532,19 @@ function step(delta) {
 
 function tap() {
   const result = taps.tap(performance.now());
-  if (result) setTempo(result);
+  if (result) {
+    setTempo(result);
+  } else if (!playing) {
+    clearTimeout(tapFlashTimer);
+    displayBeat(0, true);
+    tapFlashTimer = setTimeout(() => {
+      if (!playing) displayBeat(0, false);
+    }, 110);
+  }
 }
 
 // Start on contact. Keyboard and assistive clicks have no pointer count.
-function contact(button, action, repeat = false) {
+function contact(button, action, repeatStep = 0) {
   let timer;
   function release() {
     clearTimeout(timer);
@@ -467,8 +555,25 @@ function contact(button, action, repeat = false) {
     button.setPointerCapture(event.pointerId);
     button.classList.add('pressed');
     action();
-    if (repeat) {
-      const hold = () => { action(); timer = setTimeout(hold, 68); };
+    if (repeatStep) {
+      const started = performance.now();
+      const hold = () => {
+        const elapsed = performance.now() - started;
+        if (elapsed >= 2200) {
+          const next = repeatStep > 0 ? Math.ceil((bpm + 1) / 10) * 10 : Math.floor((bpm - 1) / 10) * 10;
+          taps.reset();
+          setTempo(next);
+          timer = setTimeout(hold, 75);
+        } else if (elapsed >= 1000) {
+          const next = repeatStep > 0 ? Math.ceil((bpm + 1) / 5) * 5 : Math.floor((bpm - 1) / 5) * 5;
+          taps.reset();
+          setTempo(next);
+          timer = setTimeout(hold, 80);
+        } else {
+          action();
+          timer = setTimeout(hold, 68);
+        }
+      };
       timer = setTimeout(hold, 390);
     }
   };
@@ -478,22 +583,29 @@ function contact(button, action, repeat = false) {
 }
 
 contact(el('tap'), tap);
-contact(el('up'), () => step(1), true);
-contact(el('down'), () => step(-1), true);
+contact(el('up'), () => step(1), 1);
+contact(el('down'), () => step(-1), -1);
 document.addEventListener('keydown', event => {
+  const anyDialogOpen = dialog?.open || bpmDialog?.open;
+  const inField = event.target?.matches?.('input,select,textarea');
   if (event.key === '?' && !event.altKey && !event.ctrlKey && !event.metaKey &&
-      !dialog.open && !event.target.matches?.('input,select,textarea')) {
+      !anyDialogOpen && !inField) {
     event.preventDefault();
     el('help').click();
     return;
   }
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open || event.target === language) return;
-  if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(1);
-  else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(-1);
-  else if (event.key === ' ' && !event.target.matches('button:focus-visible')) {
+  if (event.altKey || event.ctrlKey || event.metaKey || anyDialogOpen || inField || event.target === language) return;
+  const key = event.key.toLowerCase();
+  if (event.key === 'ArrowUp' || event.key === 'ArrowRight') step(event.shiftKey ? 10 : 1);
+  else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') step(event.shiftKey ? -10 : -1);
+  else if (!event.shiftKey && event.key === ' ' && !event.target.matches?.('button:focus-visible')) {
     if (!event.repeat) play.click();
-  } else if (event.key.toLowerCase() === 't') {
+  } else if (!event.shiftKey && key === 't') {
     if (!event.repeat) tap();
+  } else if (!event.shiftKey && key === 'm') {
+    if (!event.repeat) sound.click();
+  } else if (key === 'b') {
+    if (!event.repeat) setBeats(event.shiftKey ? (beats + 7) % 9 + 1 : beats % 9 + 1);
   } else return;
   event.preventDefault();
 });

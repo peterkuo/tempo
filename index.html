@@ -80,12 +80,12 @@
         </header>
         <div class="bezel">
           <div class="lcd">
-            <div class="readout" aria-hidden="true">
-              <div class="speed">
-                <span><svg viewBox="0 0 16 20"><path fill="currentColor" stroke="none" d="M10 2h2v12c0 5-9 7-9 2 0-3 4-5 7-4z"/></svg>BPM</span>
-                <svg id="digits" viewBox="0 0 178 94"></svg>
-              </div>
-              <div class="measure">
+            <div class="readout">
+              <button type="button" class="speed" id="bpmTrigger" aria-haspopup="dialog" aria-label="Set tempo">
+                <span aria-hidden="true"><svg viewBox="0 0 16 20"><path fill="currentColor" stroke="none" d="M10 2h2v12c0 5-9 7-9 2 0-3 4-5 7-4z"/></svg>BPM</span>
+                <svg id="digits" viewBox="0 0 178 94" aria-hidden="true"></svg>
+              </button>
+              <div class="measure" aria-hidden="true">
                 <span data-text="beat" dir="auto">Beat</span>
                 <svg id="beats" viewBox="0 0 54 94"></svg>
               </div>
@@ -181,6 +181,31 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" dir="auto">More apps by TaiOne ↗</a>
     </footer>
+  </dialog>
+  <dialog id="bpmDialog" aria-labelledby="bpmDialogTitle">
+    <form method="dialog">
+      <h2 id="bpmDialogTitle" data-text="setTempo" dir="auto">Set tempo</h2>
+      <button id="bpmClose" aria-label="Close">×</button>
+    </form>
+    <form id="bpmForm" class="bpm-body">
+      <div class="bpm-input-row" dir="ltr">
+        <input id="bpmInput" type="number" inputmode="numeric" min="20" max="300" step="1" required aria-labelledby="bpmDialogTitle">
+        <span class="bpm-unit">BPM</span>
+      </div>
+      <div class="bpm-presets" dir="ltr">
+        <button type="button" data-bpm="60">60</button>
+        <button type="button" data-bpm="80">80</button>
+        <button type="button" data-bpm="100">100</button>
+        <button type="button" data-bpm="120">120</button>
+        <button type="button" data-bpm="140">140</button>
+        <button type="button" data-bpm="160">160</button>
+        <button type="button" data-bpm="180">180</button>
+      </div>
+      <div class="bpm-actions">
+        <button type="button" id="bpmCancel" data-text="close" dir="auto">Close</button>
+        <button type="submit" id="bpmApply" data-text="apply" dir="auto">Apply</button>
+      </div>
+    </form>
   </dialog>
   <aside id="crashBar" role="alert" hidden>
     <p id="crashTitle" data-text="crashTitle" dir="auto">Something went wrong.</p>

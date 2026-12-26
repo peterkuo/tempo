@@ -495,3 +495,20 @@ test('R2 baseline: design tokens, reduced-motion, OG tags, error escape hatch an
   assert.match(off, /property="og:type"/);
   assert.doesNotMatch(off, /property="og:url"|property="og:image"/);
 });
+
+test('v016 REVIEW.md fixes: 44px tools, accelerated hold, BPM dialog, URL params and single-session warning', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  assert.doesNotMatch(css, /\.tool\s*\{\s*width:\s*38px/);
+  assert.match(css, /\.tool\s*\{[^}]*min-width:\s*var\(--tap-min\);[^}]*min-height:\s*var\(--tap-min\)/);
+  assert.match(html, /id="bpmTrigger"[^>]*aria-haspopup="dialog"/);
+  assert.match(html, /id="bpmDialog"/);
+  assert.match(html, /id="bpmInput"[^>]*min="20"[^>]*max="300"/);
+  assert.match(app, /elapsed\s*>=\s*1000/);
+  assert.match(app, /elapsed\s*>=\s*2200/);
+  assert.match(app, /shareParams\.set\('bpm'/);
+  assert.match(app, /shareParams\.set\('beats'/);
+  assert.match(app, /urlParams\.has\('bpm'\)/);
+  assert.match(app, /if\s*\(!warned\)/);
+});

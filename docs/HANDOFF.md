@@ -1,5 +1,18 @@
 # tempo 接手紀錄
 
+## v016 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕（2026-12-26）
+
+- **已實作**：
+  - **修復小螢幕與橫向手機 `.tool` 熱區低於 44px（P0 Bug）**：移除 `style.css` 緊湊斷點對 `.tool` 寫死的 `width:38px; height:42px` 與 `flex-shrink:1`，固定 `min-width: var(--tap-min); min-height: var(--tap-min); flex-shrink: 0`（≥ 44×44px），改以調整 `header` 右距、`h1` 字級與 `.release` 間距釋出空間。
+  - **長按調速階梯加速 ＋ 點擊 BPM 直輸（Top 1）**：`#up`/`#down` 長按超過 `1000ms` 切換對齊 5 的倍數 `±5 BPM`（每 80ms），超過 `2200ms` 切換對齊 10 的倍數 `±10 BPM`（每 75ms）；將 LCD `.speed` 升級為語意化按鈕 `#bpmTrigger`，點擊開啟 Top Layer `<dialog id="bpmDialog">` 支援數字直輸（20–300）與常用速度膠囊（60/80/100/120/140/160/180），補齊 18 語系 `setTempo`、`apply` 鍵值；新增桌機 `Shift + 方向鍵`（±10 BPM）、`M`（靜音）與 `B`/`Shift+B`（換拍）快捷鍵。
+  - **Tap 第一下回饋 ＋ `#beat` 快速換拍（Top 2）**：未播放時 `tap()` 第 1 下給予 `#pulse` 第一格 110ms 輕量視覺脈衝回饋；`#beat` 新增長按 450ms 快速歸 `4` 拍，以及 `Shift+點擊`／右鍵反向減拍。
+  - **帶參數分享（`?bpm=&beats=`）＋ 單次起播警告收斂（Top 3）**：入口支援讀取 `?bpm=&beats=` 作為本次造訪初始值（不主動覆寫本地偏好，且不觸發 GoatCounter）；`#share` 分享連結自動附帶當前 `bpm` 與 `beats`（及手選 `lang`）；`start()` 的 5.2 秒 `warning` 改為每個頁面階段僅顯示一次，平時保持 `.vents` 乾淨呈現。
+- **驗證結果**：
+  - `node tools/offline.mjs` 重建離線單檔 `offline.html`（`v016`）。
+  - `node --check *.js` 與 `node --test tools/verify.mjs`：**32 / 32 PASS**（含 `history.test.mjs` 與新增 `v016` 驗收斷言）。
+  - `webapp-kit` `stability-lint.mjs tempo`：**0 error(s), 0 warn(s)**；`stability-smoke.mjs tempo`：**5 / 5 gates PASS**。
+  - 公開清單同步已排入 `directory-queue.mjs`（或待總控統一批次同步 `webApps`）。
+
 ## v015 R2 規範升級、UI 打磨與 CI（2026-12-25）
 
 - **已實作**：

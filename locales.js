@@ -1023,3 +1023,24 @@ for (const [code, labels] of Object.entries({
   "vi": { "crashTitle": "Đã xảy ra lỗi.", "resetSettings": "Đặt lại cài đặt", "reloadPage": "Tải lại" },
   "th": { "crashTitle": "เกิดข้อผิดพลาด", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadPage": "โหลดใหม่" }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "setTempo": "Set tempo", "apply": "Apply" },
+  "zh-TW": { "setTempo": "設定速度", "apply": "套用" },
+  "zh-CN": { "setTempo": "设置速度", "apply": "应用" },
+  "ja": { "setTempo": "テンポを設定", "apply": "適用" },
+  "ko": { "setTempo": "템포 설정", "apply": "적용" },
+  "es": { "setTempo": "Ajustar tempo", "apply": "Aplicar" },
+  "pt": { "setTempo": "Definir andamento", "apply": "Aplicar" },
+  "fr": { "setTempo": "Régler le tempo", "apply": "Appliquer" },
+  "de": { "setTempo": "Tempo festlegen", "apply": "Übernehmen" },
+  "it": { "setTempo": "Imposta tempo", "apply": "Applica" },
+  "ru": { "setTempo": "Задать темп", "apply": "Применить" },
+  "tr": { "setTempo": "Tempoyu ayarla", "apply": "Uygula" },
+  "ar": { "setTempo": "ضبط السرعة", "apply": "تطبيق" },
+  "hi": { "setTempo": "गति सेट करें", "apply": "लागू करें" },
+  "bn": { "setTempo": "গতি সেট করুন", "apply": "প্রয়োগ করুন" },
+  "id": { "setTempo": "Atur tempo", "apply": "Terapkan" },
+  "vi": { "setTempo": "Đặt tốc độ", "apply": "Áp dụng" },
+  "th": { "setTempo": "ตั้งความเร็ว", "apply": "ใช้" }
+})) Object.assign(messages[code], labels);
