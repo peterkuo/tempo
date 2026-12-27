@@ -1,8 +1,8 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'webTempo.language';
-const settingsKey = 'webTempo.settings';
+const storageKey = 'tempo.language';
+const settingsKey = 'tempo.settings';
 const SETTINGS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');

@@ -1,5 +1,9 @@
 # tempo 接手紀錄
 
+## v017 Wave 3 `R114` 儲存鍵遷移與基準 Lint 修繕（2026-12-27）
+
+- **已實作**：`v016` → `v017`，重建 `offline.html`。`app.js` 由舊 `webTempo.*` 遷至 `tempo.language`、`tempo.settings`（保留資料夾／Repo／Pages 網址不搬站）；`tools/history.mjs` 未來封存下載檔名與前綴改為 `tempo-vXXX.html` 與 `archive:tempo:<ver>:`（既有 `history/*.html` 唯讀不動，`tools/history.test.mjs` 相容舊／新前綴）；`style.css` 新增 `[hidden] { display:none !important }` 並收斂手機頂列負右邊距與 `<=430px` 字級以消除 `div.panel` 390px 內部 10px 水平溢位（`stability-smoke` 8/8 PASS）。
+
 ## v016 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕（2026-12-26）
 
 - **已實作**：
