@@ -512,3 +512,5 @@ test('v016 REVIEW.md fixes: 44px tools, accelerated hold, BPM dialog, URL params
   assert.match(app, /urlParams\.has\('bpm'\)/);
   assert.match(app, /if\s*\(!warned\)/);
 });
+
+import '../tests/constitution.test.mjs';
